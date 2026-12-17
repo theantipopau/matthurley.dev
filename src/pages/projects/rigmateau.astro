@@ -1,5 +1,6 @@
 ---
 import Layout from '../../layouts/Layout.astro';
+import ProofFigure from '../../components/ProofFigure.astro';
 
 const rigmateJsonLd = {
   '@context': 'https://schema.org',
@@ -115,6 +116,14 @@ const rigmateJsonLd = {
           <p>Used in primary banners and top-level branding to anchor the product identity.</p>
         </article>
       </div>
+      <ProofFigure
+        src="/proof/rigmateau-mockup.webp"
+        alt="RigMateAU product mockup: the orange and white RigMateAU header logo above a dark strip of app icons and five feature cards"
+        width={1200}
+        height={800}
+        label="Product mockup"
+        caption="Product overview mockup from the RigMateAU repository — the header mark, app navigation and feature set."
+      />
     </section>
 
     <section class="support-banner reveal">

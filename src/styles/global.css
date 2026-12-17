@@ -1222,6 +1222,21 @@ nav a.active::after { width: 1.6rem; }
 .spotlight-project:hover h3 { color: var(--brand-strong); }
 .spotlight-project p { color: var(--text-muted); margin: 0; }
 
+.spotlight-media {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  margin-bottom: var(--space-3);
+  padding: 0.4rem;
+  object-fit: contain;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: #0c1220;
+}
+
+.spotlight-media-light { background: #eef1f6; }
+
 .spotlight-label {
   display: inline-flex;
   align-items: center;
@@ -1663,14 +1678,12 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
   overflow: hidden;
 }
 
-.feature-banner-art .banner-logo {
+.feature-banner-art .banner-art {
   position: absolute;
   inset: 0;
-  margin: auto;
-  max-width: 64%;
-  max-height: 80%;
-  object-fit: contain;
-  filter: drop-shadow(0 18px 40px rgb(0 0 0 / 0.45));
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .feature-banner-art .mono-mark {
@@ -1835,6 +1848,8 @@ main [id] { scroll-margin-top: calc(var(--header-h) + 1.25rem); }
   margin: var(--space-4) 0;
 }
 
+.proof-grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
 .proof-figure {
   margin: var(--space-4) 0;
   border: 1px solid var(--line);
@@ -1844,6 +1859,18 @@ main [id] { scroll-margin-top: calc(var(--header-h) + 1.25rem); }
 }
 
 .proof-grid .proof-figure { margin: 0; }
+
+.proof-figure.proof-narrow { max-width: 360px; }
+
+.zone-grid {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 0.6rem;
+  padding: var(--space-4);
+  border-bottom: 1px solid var(--line);
+}
+
+.zone-grid img { display: block; width: 100%; height: auto; }
 
 .proof-frame { background: #0b0a09; border-bottom: 1px solid var(--line); }
 .proof-frame img { width: 100%; height: auto; display: block; }
@@ -2153,7 +2180,8 @@ select.filter-input option { background: var(--surface); color: var(--text); }
 }
 
 @media (max-width: 720px) {
-  .outcome-strip, .proof-grid, .form-grid { grid-template-columns: minmax(0, 1fr); }
+  .outcome-strip, .proof-grid, .proof-grid-3, .form-grid { grid-template-columns: minmax(0, 1fr); }
+  .zone-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .flow-steps { grid-template-columns: minmax(0, 1fr); }
   .capability-metrics { grid-template-columns: minmax(0, 1fr); }
   .form-actions .button { width: 100%; }
