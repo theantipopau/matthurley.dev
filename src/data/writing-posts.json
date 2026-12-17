@@ -1,0 +1,275 @@
+[
+  {
+    "slug": "southern-spear-ai-ue5-skills",
+    "title": "Teaching an AI to Think in Unreal: Building Southern Spear With UE5-Specific Skills",
+    "date": "October 2026",
+    "isoDate": "2026-10-01",
+    "readTime": "7 min read",
+    "tags": [
+      {
+        "type": "brand",
+        "label": "Game Dev"
+      },
+      {
+        "type": "warm",
+        "label": "AI"
+      }
+    ],
+    "keywords": "southern spear unreal engine ue5 lyra c++ game dev ai skills agent workflows animation montage gameplay ability system playtest editor private repo",
+    "excerpt": "Southern Spear — a tactical FPS on Unreal Engine 5.8 and the Lyra Starter Game, written in C++20 — is being built in a private repo with no playable build announced yet. The interesting part isn't the game; it's the workflow. Generic AI assistance is strong at web code and weak at Unreal: models hallucinate engine APIs, half the context lives in binary assets the model can't read, and \"does it feel right\" is never a question a prompt can answer. So instead of prompting harder, I built skills — small, version-pinned instruction packs that teach the agent how this engine, and this repo, actually work.",
+    "leadHtml": "<p class=\"lead lead-spaced\">\r\n        Southern Spear — a tactical FPS on Unreal Engine 5.8 and the Lyra Starter Game, written in C++20 — is\r\n        being built in a private repo with no playable build announced yet. The interesting part isn't the game;\r\n        it's the workflow. Generic AI assistance is strong at web code and weak at Unreal: models hallucinate\r\n        engine APIs, half the context lives in binary assets the model can't read, and \"does it feel right\" is\r\n        never a question a prompt can answer. So instead of prompting harder, I built skills — small,\r\n        version-pinned instruction packs that teach the agent how this engine, and this repo, actually work.\r\n      </p>",
+    "bodyHtml": "<p class=\"lead lead-spaced\">\r\n        Southern Spear — a tactical FPS on Unreal Engine 5.8 and the Lyra Starter Game, written in C++20 — is\r\n        being built in a private repo with no playable build announced yet. The interesting part isn't the game;\r\n        it's the workflow. Generic AI assistance is strong at web code and weak at Unreal: models hallucinate\r\n        engine APIs, half the context lives in binary assets the model can't read, and \"does it feel right\" is\r\n        never a question a prompt can answer. So instead of prompting harder, I built skills — small,\r\n        version-pinned instruction packs that teach the agent how this engine, and this repo, actually work.\r\n      </p>\r\n      <h3>Why UE5 Breaks the Default AI Workflow</h3>\r\n      <ul>\r\n        <li>Engine APIs drift fast, and models confidently invent functions or properties that never existed or were renamed in a later version. In C++ that costs a compile cycle; in Blueprints it can quietly do nothing at all.</li>\r\n        <li>Most of the real work happens in the editor — assets, graphs, montages, retargeting — not in text files a model can open. Anything that only exists inside a <code>.uasset</code> is invisible to the assistant until a skill tells it where to look or how to verify.</li>\r\n        <li>Lyra raises the bar specifically: gameplay is indirect — ability layers, effect queries, modular game modes — so an answer that's correct for vanilla UE5 is often wrong for this project.</li>\r\n        <li>The Blueprint/C++ boundary needs to be an explicit rule, or the model duplicates logic across the divide and you inherit two sources of truth for one behavior.</li>\r\n      </ul>\r\n      <h3>What a Skill Actually Contains</h3>\r\n      <ul>\r\n        <li>Repo conventions first: naming, module layout, gameplay-ability tags, where a weapon ability is allowed to live — written down the way the codebase already does it, not the way a tutorial does it.</li>\r\n        <li>Version-pinned API notes (5.8, Lyra) with a hard rule: never write an engine API call from memory — check the engine source or docs in the workspace first, and say so when you're unsure instead of guessing.</li>\r\n        <li>Recipes for the repeated editor work: \"add an ability,\" \"attach a montage to an ability,\" \"add a gameplay cue\" — the project's steps, including the boring registration and tag-assignment parts a model will otherwise skip.</li>\r\n        <li>An honesty rule inherited from OmenCore's evidence gate: anything not verified in the editor or a compile is reported as unverified, never as done — and every working session still gets its changelog entry, drafted by the agent but confirmed by the session.</li>\r\n      </ul>\r\n      <h3>Animation: Best Wiring, Worst Feel</h3>\r\n      <ul>\r\n        <li>The model is genuinely good at animation plumbing — creating montages, slotting them into the anim graph, placing notify windows, wiring notify events back into abilities, retargeting assets between skeletons — because that's structural work with a correct answer.</li>\r\n        <li>It is useless at the judgment part: how long a reload takes before it reads as deliberate, how much blend time a landing needs, whether a rifle raise sells weight. Those aren't specifiable in a prompt; they're felt in a session.</li>\r\n        <li>So the split is fixed: the agent proposes the wiring and a first-pass timing, I play it in-editor and adjust by eye, and the playtest verdict is the only evidence that counts. \"Changed because it felt wrong in today's session\" is a legitimate changelog entry — the same field-report discipline OmenCore uses for hardware.</li>\r\n        <li>This is also where the skills earn their keep in review: because the wiring conventions are written down, an AI-diff that silently skips a notify registration or invents a montage section is catchable by reading against the skill, not by spotting it in a screenshot later.</li>\r\n      </ul>\r\n      <h3>Using a Model on a Private Game Without Leaking the Game</h3>\r\n      <ul>\r\n        <li>The development repository stays private. The public site, rolling changelog, roadmap, and press kit are generated from it by a publish script — so AI-authored working notes never go public raw, and engine or design content that shouldn't be exposed is filtered by the script, not by remembering to redact it.</li>\r\n        <li>Skills are written for the private workspace only: they reference this repo's structure and paths, which is exactly what makes them useless (and safe) as leakable prompt material elsewhere.</li>\r\n        <li>Pre-alpha honesty is a design constraint, not marketing: with no playable release, every claim the AI helps draft about the game has to survive the same check as everything else — is it actually true of the build right now?</li>\r\n      </ul>\r\n      <h3>What I'd Do First on the Next UE5 Project</h3>\r\n      <ol>\r\n        <li>Write the conventions and version-pinned API notes before the first prompt. The skill is just that document, kept where the agent loads it automatically.</li>\r\n        <li>Start AI work on the structurally checkable middle — data assets, plumbing, registration, scaffolding — and earn trust there before touching anything with a feel component.</li>\r\n        <li>Treat compile-and-play as the only verification that counts. Passing static checks or a plausible diff is not evidence a gameplay change works.</li>\r\n        <li>Keep animation timing, weapon feel, and balance human-owned and playtest-verified — and write down what you rejected, so the reasoning survives the next session.</li>\r\n        <li>Changelog every session and generate the public story from it, instead of composing release notes from memory weeks later.</li>\r\n      </ol>\r\n      <p>\r\n        The game's own philosophy is that every rank is earned in the field, never bought. The AI workflow runs on\r\n        the same rule: nothing ships because it looked right in a diff — it ships because it survived a session.\r\n      </p>\r\n      <div class=\"related-links\">\r\n        <p>Related reading</p>\r\n        <ul>\r\n          <li><a href=\"/writing/brightbound-ai-assisted-sprints/\">What \"AI-Assisted\" Actually Looks Like on BrightBound's Sprint Board</a></li>\r\n          <li><a href=\"/writing/prompt-to-production-checklist/\">Prompt-to-Production: A Checklist for Shipping AI-Generated Code Responsibly</a></li>\r\n          <li><a href=\"/writing/vibe-coding-rise/\">Vibe Coding and Its Rise: Fast Output, Slower Accountability</a></li>\r\n        </ul>\r\n      </div>"
+  },
+  {
+    "slug": "brightbound-ai-assisted-sprints",
+    "title": "What \"AI-Assisted\" Actually Looks Like on BrightBound's Sprint Board",
+    "date": "July 2026",
+    "isoDate": "2026-07-01",
+    "readTime": "6 min read",
+    "tags": [
+      {
+        "type": "brand",
+        "label": "Engineering"
+      },
+      {
+        "type": "warm",
+        "label": "AI"
+      }
+    ],
+    "keywords": "brightbound ai assisted development sprint board claude flutter reward transaction tests scope deviation ci",
+    "excerpt": "BrightBound's latest sprint shipped a reward-transaction service, an extruded-3D world map upgrade, and a CI fix — with AI assistance on every commit. None of that means the AI was in charge. The sprint tracker, not the model, decided what counted as done, and the diffs are more interesting for what they deliberately left out than for what they added.",
+    "leadHtml": "<p class=\"lead lead-spaced\">\r\n        BrightBound's latest sprint shipped a reward-transaction service, an extruded-3D world map upgrade, and a\r\n        CI fix — with AI assistance on every commit. None of that means the AI was in charge. The sprint tracker,\r\n        not the model, decided what counted as done, and the diffs are more interesting for what they deliberately\r\n        left out than for what they added.\r\n      </p>",
+    "bodyHtml": "<p class=\"lead lead-spaced\">\r\n        BrightBound's latest sprint shipped a reward-transaction service, an extruded-3D world map upgrade, and a\r\n        CI fix — with AI assistance on every commit. None of that means the AI was in charge. The sprint tracker,\r\n        not the model, decided what counted as done, and the diffs are more interesting for what they deliberately\r\n        left out than for what they added.\r\n      </p>\r\n      <h3>Idempotency Was the Actual Requirement</h3>\r\n      <ul>\r\n        <li>The new reward-transaction service applies XP, levels, stars, streaks, and unlock detection as one operation — persisted to storage before it returns, so a killed-and-relaunched app replays the same result instead of re-earning anything.</li>\r\n        <li>That constraint — idempotent by outcome ID — was written down before generation started, not discovered by testing the output afterward.</li>\r\n        <li>Migrating existing call sites to the new service was explicitly deferred rather than rushed in the same change, once it surfaced that two screens each ran their own independent achievement tracking for one quiz completion.</li>\r\n      </ul>\r\n      <h3>Writing Tests Found Three Real Bugs Before Users Did</h3>\r\n      <ul>\r\n        <li>Eighteen structural regression tests for the world map screen — three viewports, two themes, three checks each — were written as a safety net before a larger rebuild, not after a bug report.</li>\r\n        <li>Those tests immediately caught a negative-margin assertion crash on keyboard focus, an unconstrained button label overflowing in narrow layouts, and a second overflow in a quest-reward preview row.</li>\r\n        <li>The tests use render-without-exception and content assertions rather than pixel-perfect golden images, because CI runs on Linux and the authoring machine runs Windows — different pixel goldens for reasons that have nothing to do with real regressions is a false signal, not a safety net.</li>\r\n      </ul>\r\n      <h3>Scope Deviations Were Written Down, Not Hidden</h3>\r\n      <ol>\r\n        <li>The sprint tracker records what shipped, what was deliberately deferred, and why — a structural-tests-instead-of-pixel-goldens call and a service-built-but-call-sites-not-yet-migrated call, both dated and explained rather than silently left out of the summary.</li>\r\n        <li>A stale documented file path was caught and fixed in the same session it was noticed, instead of being left for the next person to rediscover the hard way.</li>\r\n        <li>A CI failure — deprecated GitHub Actions versions and a Node version mismatch — was fixed the same day it was observed watching a real deploy run, not filed as a ticket for later.</li>\r\n      </ol>\r\n      <p>\r\n        None of this is exotic. It's the same discipline from <a href=\"/writing/prompt-to-production-checklist/\">Prompt-to-Production</a> applied to a real sprint: name the constraint before generating, verify with tests that would actually catch a regression, and write down what you chose not to do. The AI made the loop faster. It didn't make the loop optional.\r\n      </p>\r\n      <div class=\"related-links\">\r\n        <p>Related reading</p>\r\n        <ul>\r\n          <li><a href=\"/writing/prompt-to-production-checklist/\">Prompt-to-Production: A Checklist for Shipping AI-Generated Code Responsibly</a></li>\r\n          <li><a href=\"/writing/vibe-coding-rise/\">Vibe Coding and Its Rise: Fast Output, Slower Accountability</a></li>\r\n          <li><a href=\"/writing/offline-first-education-tools/\">Offline-First Is a Pedagogical Decision, Not Just a Technical One</a></li>\r\n        </ul>\r\n      </div>"
+  },
+  {
+    "slug": "omencore-v4-architecture-debt",
+    "title": "Paying Down Architecture Debt on Purpose: Inside OmenCore v4.0.0",
+    "date": "July 2026",
+    "isoDate": "2026-07-01",
+    "readTime": "6 min read",
+    "tags": [
+      {
+        "type": "brand",
+        "label": "Engineering"
+      },
+      {
+        "type": "warm",
+        "label": "Open Source"
+      }
+    ],
+    "keywords": "omencore v4.0.0 architecture debt dependency injection polling scheduler refactor tests safety gate accessibility model database",
+    "excerpt": "OmenCore v4.0.0 is a major version bump with no new fan curves, no new lighting modes, and no new hardware control surface at all. That was the point. Thirteen releases since April had been feature and fix work landing on top of a `MainViewModel` god-object with roughly 40 manually-wired fields and a 27-timer sprawl across three different timer APIs. v4.0.0 is the release where I stopped adding to that pile and started paying it down.",
+    "leadHtml": "<p class=\"lead lead-spaced\">\r\n        OmenCore v4.0.0 is a major version bump with no new fan curves, no new lighting modes, and no new hardware\r\n        control surface at all. That was the point. Thirteen releases since April had been feature and fix work\r\n        landing on top of a `MainViewModel` god-object with roughly 40 manually-wired fields and a 27-timer sprawl\r\n        across three different timer APIs. v4.0.0 is the release where I stopped adding to that pile and started\r\n        paying it down.\r\n      </p>",
+    "bodyHtml": "<p class=\"lead lead-spaced\">\r\n        OmenCore v4.0.0 is a major version bump with no new fan curves, no new lighting modes, and no new hardware\r\n        control surface at all. That was the point. Thirteen releases since April had been feature and fix work\r\n        landing on top of a `MainViewModel` god-object with roughly 40 manually-wired fields and a 27-timer sprawl\r\n        across three different timer APIs. v4.0.0 is the release where I stopped adding to that pile and started\r\n        paying it down.\r\n      </p>\r\n      <h3>Why a Major Version With Zero Control-Behavior Changes</h3>\r\n      <ul>\r\n        <li>A real dependency-injection composition root now owns 19 of roughly 40 previously manually-wired fields, with hardware bring-up — NVAPI, PawnIO, WMI BIOS, capability detection, EC and fan-controller construction — extracted into its own class as a prerequisite for the rest of the migration.</li>\r\n        <li>A shared polling scheduler now drives the tray icon, quick popup, and OSD timers as a first cut at consolidating that 27-timer sprawl — accurate count, corrected from an earlier \"21 timers\" estimate that turned out to be wrong once I actually counted.</li>\r\n        <li>Roughly 80 lines of dead, orphaned undervolt UI wiring came out — a second, meaningfully-behind copy of logic that already existed correctly elsewhere, bound to a view that was never in the app's visual tree.</li>\r\n      </ul>\r\n      <h3>Refactoring Found Two Real Safety Bugs</h3>\r\n      <ul>\r\n        <li>The sensitive-model startup-restore check had a live, un-updated copy of the exact fragile-string-match bug already fixed elsewhere in v3.8.1 — it could silently skip the extra safety opt-in it exists to enforce.</li>\r\n        <li>The \"disable thermal protection\" toggle's documented promise — fans will never be automatically overridden — didn't actually hold for custom fan curves, because a separate always-on safety clamp ignored the toggle entirely. The emergency-override temperature was also hardcoded at 95°C; it's configurable now.</li>\r\n        <li>Neither bug was found by looking for bugs. Both surfaced from reading the code closely enough to move it, which is the real argument for doing this kind of pass at all.</li>\r\n      </ul>\r\n      <h3>What Shipped Alongside the Cleanup</h3>\r\n      <ol>\r\n        <li>A community-contributable model-database pipeline — JSON schema, a dependency-free validator, a PR template, and a CI job — so new hardware support doesn't have to funnel through one person hand-writing every entry.</li>\r\n        <li>A persistent \"Model Capabilities\" diagnostics panel showing what your exact model does and doesn't support, and whether that's field-verified or inferred, before you go looking for a setting that was never going to be there.</li>\r\n        <li>An accessibility labeling pass across five views — roughly 140 previously-silent controls now announce correctly to screen readers.</li>\r\n      </ol>\r\n      <p>\r\n        953 of 953 tests passing, zero build warnings, and not one changed fan curve. Sometimes the release that matters most is the one where nothing visible changes at all.\r\n      </p>\r\n      <div class=\"related-links\">\r\n        <p>Related reading</p>\r\n        <ul>\r\n          <li><a href=\"/writing/field-driven-releases/\">Field-Driven Releases: What Six OmenCore Updates Taught Me About Cadence</a></li>\r\n          <li><a href=\"/writing/maintenance-over-momentum/\">Maintenance Over Momentum: Why Reliable Beats New</a></li>\r\n          <li><a href=\"/writing/prompt-to-production-checklist/\">Prompt-to-Production: A Checklist for Shipping AI-Generated Code Responsibly</a></li>\r\n        </ul>\r\n      </div>"
+  },
+  {
+    "slug": "pagecue-spoiler-safety-validator",
+    "title": "Building an AI Feature That Isn't Allowed to Lie: PageCue's Spoiler-Safety Validator",
+    "date": "July 2026",
+    "isoDate": "2026-07-01",
+    "readTime": "5 min read",
+    "tags": [
+      {
+        "type": "brand",
+        "label": "Engineering"
+      },
+      {
+        "type": "warm",
+        "label": "AI"
+      }
+    ],
+    "keywords": "pagecue spoiler safety validator deterministic ai recap nextjs privacy honest telemetry hallucination",
+    "excerpt": "PageCue's entire premise — remind a reader what happened in a book up to their current page, without spoiling anything past it — fails the instant a model quietly reaches past the boundary it was given. The fix wasn't a better prompt. It was refusing to trust the model's output at all until a deterministic validator has checked it.",
+    "leadHtml": "<p class=\"lead lead-spaced\">\r\n        PageCue's entire premise — remind a reader what happened in a book up to their current page, without\r\n        spoiling anything past it — fails the instant a model quietly reaches past the boundary it was given. The\r\n        fix wasn't a better prompt. It was refusing to trust the model's output at all until a deterministic\r\n        validator has checked it.\r\n      </p>",
+    "bodyHtml": "<p class=\"lead lead-spaced\">\r\n        PageCue's entire premise — remind a reader what happened in a book up to their current page, without\r\n        spoiling anything past it — fails the instant a model quietly reaches past the boundary it was given. The\r\n        fix wasn't a better prompt. It was refusing to trust the model's output at all until a deterministic\r\n        validator has checked it.\r\n      </p>\r\n      <h3>Never Display Unvalidated Model Output</h3>\r\n      <ul>\r\n        <li>Every recap — mock or real — passes through the same validator before it reaches the screen, rejecting unknown segments, future-segment references, cross-book segment references, boundary-label mismatches, and unsupported or premature-resolution claims.</li>\r\n        <li>The validator is deterministic code, not another model call asked to grade the first one — asking an LLM to police an LLM just moves the trust problem one layer down instead of solving it.</li>\r\n        <li>The demo content itself is built to make this checkable: six strictly cumulative story snapshots, one per chapter boundary, where later snapshots simply cannot reference anything a reader hasn't reached yet.</li>\r\n      </ul>\r\n      <h3>The Same Instinct as \"Never Fabricate a Zero\"</h3>\r\n      <ul>\r\n        <li>OmenCore reports a missing sensor as unavailable instead of a misleading 0W. PageCue's validator rejects an unsafe recap instead of silently trimming it and hoping the trim was clean. Same principle: an honest failure beats a confident-looking wrong answer, every time.</li>\r\n        <li>A safe boundary-selection function always resolves to the earlier of two supported boundaries when progress is ambiguous — for example, page-based progress without an exact page map — and labels that choice as approximate instead of pretending precision it doesn't have.</li>\r\n        <li>Zero-credential mock providers make the whole flow, including the validator, testable without an API key — which is also why the validator's test suite runs against real malicious fixtures, not just the happy path.</li>\r\n      </ul>\r\n      <h3>What This Costs, on Purpose</h3>\r\n      <ol>\r\n        <li>The validator can reject a technically-plausible recap for being unprovable against the confirmed boundary — a false rejection is the safe failure mode here, not a false pass.</li>\r\n        <li>Every new recap style or provider has to pass through the same validation contract, which is friction by design: the boundary logic is not something any single feature gets to bypass for convenience.</li>\r\n        <li>None of this is visible to a reader who never hits the edge case. It only matters the one time a model would otherwise have guessed — which, with books, is exactly the moment trust breaks for good.</li>\r\n      </ol>\r\n      <div class=\"related-links\">\r\n        <p>Related reading</p>\r\n        <ul>\r\n          <li><a href=\"/writing/filling-market-gaps/\">Filling the Gaps Nobody Else Will Build For</a></li>\r\n          <li><a href=\"/writing/prompt-to-production-checklist/\">Prompt-to-Production: A Checklist for Shipping AI-Generated Code Responsibly</a></li>\r\n          <li><a href=\"/writing/privacy-under-pressure/\">Designing Privacy Into Busy School Workflows</a></li>\r\n        </ul>\r\n      </div>"
+  },
+  {
+    "slug": "filling-market-gaps",
+    "title": "Filling the Gaps Nobody Else Will Build For",
+    "date": "July 2026",
+    "isoDate": "2026-07-01",
+    "readTime": "6 min read",
+    "tags": [
+      {
+        "type": "brand",
+        "label": "Product"
+      },
+      {
+        "type": "warm",
+        "label": "Open Source"
+      }
+    ],
+    "keywords": "filling market gaps annoyance driven development mousetune pagecue steam launchers nbn compare small tools indie",
+    "excerpt": "The most useful thing I have shipped this year was a portable app that lets a $12 Bluetooth mouse remember its own name. None of my higher-concept projects have taught me as much about product judgment as the small, unglamorous tools built purely because something kept being annoying.",
+    "leadHtml": "<p class=\"lead lead-spaced\">\r\n        The most useful thing I have shipped this year was a portable app that lets a $12 Bluetooth mouse remember\r\n        its own name. None of my higher-concept projects have taught me as much about product judgment as the small,\r\n        unglamorous tools built purely because something kept being annoying.\r\n      </p>",
+    "bodyHtml": "<p class=\"lead lead-spaced\">\r\n        The most useful thing I have shipped this year was a portable app that lets a $12 Bluetooth mouse remember\r\n        its own name. None of my higher-concept projects have taught me as much about product judgment as the small,\r\n        unglamorous tools built purely because something kept being annoying.\r\n      </p>\r\n      <h3>The Pattern Behind MouseTune, PageCue, and the Steam Launch Scripts</h3>\r\n      <ul>\r\n        <li>MouseTune exists because generic Bluetooth mice show up in Windows as \"BT 5.2 Mouse\" with no vendor app and no DPI control — a real gap between \"expensive gaming mouse with software\" and \"nothing at all.\"</li>\r\n        <li>The Epic Games and Rockstar Steam launchers exist because launcher-locked PC games actively fight Steam's non-Steam-game model, and the fix requires digging through manifest files most players will never open.</li>\r\n        <li>PageCue started as a bare concept and is now a working Next.js app, because the gap — remembering where you left off in a book without a spoiler-risk web search — turned out to have a settled shape once the spoiler boundary itself became the design constraint.</li>\r\n        <li>NBN Compare exists because Australia's ISP comparison sites are commission-driven, not because the market lacked comparison tools generally.</li>\r\n      </ul>\r\n      <h3>Why These Projects Are Worth More Than Their Size Suggests</h3>\r\n      <ul>\r\n        <li>Big platforms rationally ignore niches this narrow — there is no venture-scale market in Bluetooth mouse naming, and that is exactly why nobody else has fixed it.</li>\r\n        <li>Annoyance is a better product brief than ambition: you already know the exact failure mode, the exact user, and the exact definition of \"done.\"</li>\r\n        <li>Scope discipline gets easier when the tool's job is one sentence long. MouseTune's own README lists what it will never do — vendor integration, RGB, macros, cloud sync — as a feature, not a limitation.</li>\r\n        <li>Shipping something narrow and finished beats shipping something broad and half-working, and it is far easier to actually reach \"finished.\"</li>\r\n      </ul>\r\n      <h3>How I Decide Something Is Worth Building</h3>\r\n      <ol>\r\n        <li>Has this specific annoyance cost me real time more than once, not just hypothetically?</li>\r\n        <li>Can I describe the fix in one sentence without a feature list attached?</li>\r\n        <li>Would a non-technical user actually be able to run it without me standing over their shoulder?</li>\r\n        <li>Am I willing to explicitly write down what it will not do, and mean it?</li>\r\n      </ol>\r\n      <div class=\"related-links\">\r\n        <p>Related reading</p>\r\n        <ul>\r\n          <li><a href=\"/writing/prompt-to-production-checklist/\">Prompt-to-Production: A Checklist for Shipping AI-Generated Code Responsibly</a></li>\r\n          <li><a href=\"/writing/maintenance-over-momentum/\">Maintenance Over Momentum: Why Reliable Beats New</a></li>\r\n        </ul>\r\n      </div>"
+  },
+  {
+    "slug": "ai-in-a-school-day",
+    "title": "Where AI Actually Earns Its Keep in a School Day",
+    "date": "July 2026",
+    "isoDate": "2026-07-01",
+    "readTime": "6 min read",
+    "tags": [
+      {
+        "type": "brand",
+        "label": "Education"
+      },
+      {
+        "type": "warm",
+        "label": "AI"
+      }
+    ],
+    "keywords": "ai education school leadership pastoral care workload triage classroom teachers practical adoption",
+    "excerpt": "Most AI-in-education coverage is either breathless or dismissive. Sitting in senior leadership while also building the software, I see a narrower, less exciting truth: AI earns its place in a school day only where it removes a specific, repeated, low-judgment task — and it stays firmly out of the ones that need a human.",
+    "leadHtml": "<p class=\"lead lead-spaced\">\r\n        Most AI-in-education coverage is either breathless or dismissive. Sitting in senior leadership while also\r\n        building the software, I see a narrower, less exciting truth: AI earns its place in a school day only where\r\n        it removes a specific, repeated, low-judgment task — and it stays firmly out of the ones that need a human.\r\n      </p>",
+    "bodyHtml": "<p class=\"lead lead-spaced\">\r\n        Most AI-in-education coverage is either breathless or dismissive. Sitting in senior leadership while also\r\n        building the software, I see a narrower, less exciting truth: AI earns its place in a school day only where\r\n        it removes a specific, repeated, low-judgment task — and it stays firmly out of the ones that need a human.\r\n      </p>\r\n      <h3>Where It Genuinely Helps</h3>\r\n      <ul>\r\n        <li>First-draft communication — turning a pastoral incident's raw notes into a clear, consistent parent-facing summary that a staff member then reviews and personalizes.</li>\r\n        <li>Pattern surfacing across attendance, behavior, and engagement data, so a leader spots a trend a week earlier instead of discovering it at a term review.</li>\r\n        <li>Cutting the admin tax on differentiation — generating a first pass at three difficulty tiers of the same worksheet for a teacher to adjust, instead of building each from scratch.</li>\r\n        <li>Freeing senior leadership time from formatting and compiling so more of it goes to the actual pastoral conversation.</li>\r\n      </ul>\r\n      <h3>Where It Does Not Belong</h3>\r\n      <ul>\r\n        <li>Any decision affecting a specific student's wellbeing outcome — triage, escalation, and duty-of-care calls stay human, full stop.</li>\r\n        <li>Assessment of original student work, where provenance and academic integrity are the entire point.</li>\r\n        <li>Anything that quietly becomes a shadow record-keeping system outside governed, auditable platforms like STARS.</li>\r\n        <li>Communication that pretends to be personal when it was not — parents and staff notice, and trust is expensive to rebuild.</li>\r\n      </ul>\r\n      <h3>A Simple Filter for Adoption</h3>\r\n      <ol>\r\n        <li>Is the task repeated, well-defined, and low-judgment? If not, it is not a good AI candidate yet.</li>\r\n        <li>Does a human still review the output before it reaches a student, parent, or record? If not, redesign the workflow first.</li>\r\n        <li>Does the tool run inside existing privacy and governance boundaries, or does it require a new one? A new boundary is a real cost, not a footnote.</li>\r\n        <li>Would removing the tool tomorrow break anything beyond convenience? If yes, it has become infrastructure and needs infrastructure-level scrutiny.</li>\r\n      </ol>\r\n      <div class=\"related-links\">\r\n        <p>Related reading</p>\r\n        <ul>\r\n          <li><a href=\"/writing/privacy-under-pressure/\">Designing Privacy Into Busy School Workflows</a></li>\r\n          <li><a href=\"/writing/offline-first-education-tools/\">Offline-First Is a Pedagogical Decision, Not Just a Technical One</a></li>\r\n        </ul>\r\n      </div>"
+  },
+  {
+    "slug": "prompt-to-production-checklist",
+    "title": "Prompt-to-Production: A Checklist for Shipping AI-Generated Code Responsibly",
+    "date": "July 2026",
+    "isoDate": "2026-07-01",
+    "readTime": "7 min read",
+    "tags": [
+      {
+        "type": "brand",
+        "label": "Engineering"
+      },
+      {
+        "type": "warm",
+        "label": "AI"
+      }
+    ],
+    "keywords": "ai generated code review checklist production readiness security testing ownership accountability vibe coding",
+    "excerpt": "I use AI assistance on nearly everything I ship now, from OmenCore's fan-safety fixes to a weekend Steam launcher script. The output quality is not the risk anymore — the risk is treating a plausible-looking diff as a reviewed one. This is the checklist I actually run before anything AI-assisted reaches a release branch.",
+    "leadHtml": "<p class=\"lead lead-spaced\">\r\n        I use AI assistance on nearly everything I ship now, from OmenCore's fan-safety fixes to a weekend Steam\r\n        launcher script. The output quality is not the risk anymore — the risk is treating a plausible-looking diff\r\n        as a reviewed one. This is the checklist I actually run before anything AI-assisted reaches a release branch.\r\n      </p>",
+    "bodyHtml": "<p class=\"lead lead-spaced\">\r\n        I use AI assistance on nearly everything I ship now, from OmenCore's fan-safety fixes to a weekend Steam\r\n        launcher script. The output quality is not the risk anymore — the risk is treating a plausible-looking diff\r\n        as a reviewed one. This is the checklist I actually run before anything AI-assisted reaches a release branch.\r\n      </p>\r\n      <h3>Before Generation</h3>\r\n      <ul>\r\n        <li>Write the constraint list first — what must never happen — before writing the prompt. OmenCore's \"never silently re-apply a GPU overclock on battery\" rule exists because that constraint was explicit going in.</li>\r\n        <li>Name the failure mode you are most worried about out loud. If you cannot name one, you are not ready to generate yet.</li>\r\n      </ul>\r\n      <h3>Before Merge</h3>\r\n      <ul>\r\n        <li>Read every line changed, not just the parts that look unfamiliar — familiar-looking code is where generated bugs hide best.</li>\r\n        <li>Check for fabricated certainty: does the code report a value it does not actually have, instead of an honest \"unavailable\" state?</li>\r\n        <li>Trace the actual data and permission boundaries touched, not just the happy path the prompt described.</li>\r\n        <li>Ask what happens on partial failure — a crash mid-write, a dropped connection, a missing sensor — since generated code often only handles the case it was shown.</li>\r\n      </ul>\r\n      <h3>Before Release</h3>\r\n      <ul>\r\n        <li>Confirm a human can explain why the change works, not just that it passed tests — if you cannot explain it, you cannot maintain it in six months.</li>\r\n        <li>Document the rationale next to the code, especially for any safety or privacy boundary, so the next change (AI-assisted or not) does not quietly erode it.</li>\r\n        <li>Ship it small. A narrow, reviewable diff is easier to hold yourself accountable for than a sweeping one, AI-assisted or otherwise.</li>\r\n      </ul>\r\n      <div class=\"related-links\">\r\n        <p>Related reading</p>\r\n        <ul>\r\n          <li><a href=\"/writing/vibe-coding-rise/\">Vibe Coding and Its Rise: Fast Output, Slower Accountability</a></li>\r\n          <li><a href=\"/writing/ai-assisted-development/\">The Power of AI-Assisted Development in VS Code</a></li>\r\n          <li><a href=\"/writing/field-driven-releases/\">Field-Driven Releases: What Six OmenCore Updates Taught Me About Cadence</a></li>\r\n        </ul>\r\n      </div>"
+  },
+  {
+    "slug": "field-driven-releases",
+    "title": "Field-Driven Releases: What Six OmenCore Updates Taught Me About Cadence",
+    "date": "June 2026",
+    "isoDate": "2026-06-01",
+    "readTime": "5 min read",
+    "tags": [
+      {
+        "type": "brand",
+        "label": "Engineering"
+      },
+      {
+        "type": "warm",
+        "label": "Open Source"
+      }
+    ],
+    "keywords": "omencore release cadence field driven hardware fan safety telemetry open source maintenance changelog",
+    "excerpt": "Since April, OmenCore has shipped six releases — v3.4.0 through v3.8.1 — and almost none of them came from a roadmap slide. Each one traced back to a specific GitHub issue, a specific laptop model, and a specific way the previous build got something wrong. That cadence taught me more about sustainable maintenance than any greenfield rewrite has.",
+    "leadHtml": "<p class=\"lead lead-spaced\">\r\n        Since April, OmenCore has shipped six releases — v3.4.0 through v3.8.1 — and almost none of them came from\r\n        a roadmap slide. Each one traced back to a specific GitHub issue, a specific laptop model, and a specific\r\n        way the previous build got something wrong. That cadence taught me more about sustainable maintenance than\r\n        any greenfield rewrite has.\r\n      </p>",
+    "bodyHtml": "<p class=\"lead lead-spaced\">\r\n        Since April, OmenCore has shipped six releases — v3.4.0 through v3.8.1 — and almost none of them came from\r\n        a roadmap slide. Each one traced back to a specific GitHub issue, a specific laptop model, and a specific\r\n        way the previous build got something wrong. That cadence taught me more about sustainable maintenance than\r\n        any greenfield rewrite has.\r\n      </p>\r\n      <h3>Why Small and Frequent Beats Big and Rare</h3>\r\n      <ul>\r\n        <li>Hardware bugs only surface once real laptops with real BIOS quirks report them — you cannot pre-empt every OMEN or Victus variant from a dev machine.</li>\r\n        <li>Bundling fixes into infrequent, large releases means the one model that needs a fix waits months for unrelated work to also be ready.</li>\r\n        <li>Narrow, frequent patches get a fix to the affected hardware fast without forcing everyone else onto unrelated changes.</li>\r\n        <li>A short release-to-release distance keeps each diff small enough to actually review properly.</li>\r\n      </ul>\r\n      <h3>Telemetry Has to Tell the Truth</h3>\r\n      <ul>\r\n        <li>A missing sensor reading is not the same as a zero reading, and control software that conflates the two erodes trust the moment someone notices.</li>\r\n        <li>v3.8.x moved CPU/GPU power and RPM displays from a misleading \"0W\" or \"0RPM\" to an explicit unavailable or driver-required state.</li>\r\n        <li>Once telemetry is honest about its own confidence, every other diagnosis a user makes from that data gets easier.</li>\r\n      </ul>\r\n      <h3>Safety Gates Are Worth the Friction</h3>\r\n      <ul>\r\n        <li>A startup GPU overclock restore quietly re-applying an OC increase on battery is not a cosmetic bug — it is a hardware-safety bug wearing a UI bug's clothes.</li>\r\n        <li>Fan, EC, and firmware writes stay blocked until there is model-specific validation, even when that slows a feature down.</li>\r\n        <li>The fix that closes a safety gap matters more than the feature that would have shipped instead that week.</li>\r\n      </ul>\r\n      <div class=\"related-links\">\r\n        <p>Related reading</p>\r\n        <ul>\r\n          <li><a href=\"/writing/omencore-v4-architecture-debt/\">Paying Down Architecture Debt on Purpose: Inside OmenCore v4.0.0</a></li>\r\n          <li><a href=\"/writing/prompt-to-production-checklist/\">Prompt-to-Production: A Checklist for Shipping AI-Generated Code Responsibly</a></li>\r\n          <li><a href=\"/writing/maintenance-over-momentum/\">Maintenance Over Momentum: Why Reliable Beats New</a></li>\r\n        </ul>\r\n      </div>"
+  },
+  {
+    "slug": "vibe-coding-rise",
+    "title": "Vibe Coding and Its Rise: Fast Output, Slower Accountability",
+    "date": "April 2026",
+    "isoDate": "2026-04-01",
+    "readTime": "7 min read",
+    "tags": [
+      {
+        "type": "brand",
+        "label": "Engineering"
+      },
+      {
+        "type": "warm",
+        "label": "AI"
+      }
+    ],
+    "keywords": "vibe coding rise ai assisted development prompting velocity quality review ownership maintenance",
+    "excerpt": "Vibe coding is everywhere because it feels productive. Prompt, paste, ship. The speed is real, but so is the risk: teams can outsource responsibility faster than they outsource effort.",
+    "leadHtml": "<p class=\"lead lead-spaced\">\r\n        Vibe coding is everywhere because it feels productive. Prompt, paste, ship. The speed is real,\r\n        but so is the risk: teams can outsource responsibility faster than they outsource effort.\r\n      </p>",
+    "bodyHtml": "<p class=\"lead lead-spaced\">\r\n        Vibe coding is everywhere because it feels productive. Prompt, paste, ship. The speed is real,\r\n        but so is the risk: teams can outsource responsibility faster than they outsource effort.\r\n      </p>\r\n      <h3>Why It Is Growing So Fast</h3>\r\n      <ul>\r\n        <li>Lower startup friction for greenfield prototypes and small utilities.</li>\r\n        <li>Clear dopamine loop: visible output appears in minutes, not days.</li>\r\n        <li>Language barriers drop, so more people can contribute to technical workflows.</li>\r\n        <li>Tooling quality has improved enough that first drafts often look production-ready.</li>\r\n      </ul>\r\n      <h3>Where Teams Get Burned</h3>\r\n      <ul>\r\n        <li>Generated code arrives without architectural context or operational ownership.</li>\r\n        <li>Security, privacy, and failure-mode thinking are treated as post-processing.</li>\r\n        <li>Review standards become style-focused instead of behavior-focused.</li>\r\n        <li>Maintenance debt compounds because no one truly understands the decision trail.</li>\r\n      </ul>\r\n      <h3>A Better Pattern</h3>\r\n      <ol>\r\n        <li>Use AI for acceleration, not authority.</li>\r\n        <li>Pin explicit constraints before generation begins.</li>\r\n        <li>Run review against behavior, threat model, and maintainability.</li>\r\n        <li>Document rationale so future changes are intentional, not accidental.</li>\r\n      </ol>\r\n      <div class=\"related-links\">\r\n        <p>Related reading</p>\r\n        <ul>\r\n          <li><a href=\"/writing/prompt-to-production-checklist/\">Prompt-to-Production: A Checklist for Shipping AI-Generated Code Responsibly</a></li>\r\n          <li><a href=\"/writing/ai-assisted-development/\">The Power of AI-Assisted Development in VS Code</a></li>\r\n          <li><a href=\"/writing/maintenance-over-momentum/\">Maintenance Over Momentum</a></li>\r\n        </ul>\r\n      </div>"
+  },
+  {
+    "slug": "ai-assisted-development",
+    "title": "The Power of AI-Assisted Development in VS Code",
+    "date": "January 2026",
+    "isoDate": "2026-01-01",
+    "readTime": "6 min read",
+    "tags": [
+      {
+        "type": "brand",
+        "label": "Development"
+      },
+      {
+        "type": "warm",
+        "label": "AI"
+      }
+    ],
+    "keywords": "ai assisted development vscode architecture testing refactor",
+    "excerpt": "AI support has shifted my workflow from tool friction to higher-order reasoning. The value is not replacing engineering judgment; it is accelerating disciplined execution.",
+    "leadHtml": "<p class=\"lead lead-spaced\">\r\n        AI support has shifted my workflow from tool friction to higher-order reasoning. The value is not replacing\r\n        engineering judgment; it is accelerating disciplined execution.\r\n      </p>",
+    "bodyHtml": "<p class=\"lead lead-spaced\">\r\n        AI support has shifted my workflow from tool friction to higher-order reasoning. The value is not replacing\r\n        engineering judgment; it is accelerating disciplined execution.\r\n      </p>\r\n      <h3>Where It Helps Most</h3>\r\n      <ul>\r\n        <li>Turning architecture intent into clean scaffolding quickly.</li>\r\n        <li>Tracing call paths and side effects during refactors.</li>\r\n        <li>Generating first-pass tests, then tightening coverage manually.</li>\r\n        <li>Reducing context-switching overhead while learning unfamiliar stacks.</li>\r\n      </ul>\r\n      <h3>What Still Requires Human Ownership</h3>\r\n      <ul>\r\n        <li>Defining the problem and selecting meaningful constraints.</li>\r\n        <li>Assessing security and privacy implications of every decision.</li>\r\n        <li>Validating correctness, maintainability, and behavior under load.</li>\r\n        <li>Owning outcomes rather than accepting generated output blindly.</li>\r\n      </ul>\r\n      <h3>Current Workflow Pattern</h3>\r\n      <ol>\r\n        <li>Clarify objective, constraints, and expected operational behavior.</li>\r\n        <li>Generate structure and baseline implementation rapidly.</li>\r\n        <li>Iterate with targeted refactors and explicit test expansion.</li>\r\n        <li>Document design rationale and unresolved risks before release.</li>\r\n      </ol>\r\n      <div class=\"related-links\">\r\n        <p>Related reading</p>\r\n        <ul>\r\n          <li><a href=\"/writing/ai-in-a-school-day/\">Where AI Actually Earns Its Keep in a School Day</a></li>\r\n          <li><a href=\"/writing/maintenance-over-momentum/\">Maintenance Over Momentum</a></li>\r\n          <li><a href=\"/writing/privacy-under-pressure/\">Designing Privacy Into Busy School Workflows</a></li>\r\n        </ul>\r\n      </div>"
+  },
+  {
+    "slug": "privacy-under-pressure",
+    "title": "Designing Privacy Into Busy School Workflows",
+    "date": "December 2025",
+    "isoDate": "2025-12-01",
+    "readTime": "5 min read",
+    "tags": [
+      {
+        "type": "brand",
+        "label": "Privacy"
+      },
+      {
+        "type": "warm",
+        "label": "Governance"
+      }
+    ],
+    "keywords": "privacy governance schools access control auditing data exposure",
+    "excerpt": "Privacy failures in education are rarely caused by bad intent. They usually come from rushed workflows, unclear access boundaries, and systems that make the wrong path easier than the right one.",
+    "leadHtml": "<p class=\"lead lead-spaced\">\r\n        Privacy failures in education are rarely caused by bad intent. They usually come from rushed workflows,\r\n        unclear access boundaries, and systems that make the wrong path easier than the right one.\r\n      </p>",
+    "bodyHtml": "<p class=\"lead lead-spaced\">\r\n        Privacy failures in education are rarely caused by bad intent. They usually come from rushed workflows,\r\n        unclear access boundaries, and systems that make the wrong path easier than the right one.\r\n      </p>\r\n      <h3>Practical Patterns That Work</h3>\r\n      <ul>\r\n        <li>Default to least-privilege roles and only elevate when required.</li>\r\n        <li>Design forms around the minimum data needed for a decision.</li>\r\n        <li>Make every sensitive action auditable without adding staff burden.</li>\r\n        <li>Keep exports and sharing controls explicit and hard to misuse.</li>\r\n      </ul>\r\n      <div class=\"related-links\">\r\n        <p>Related reading</p>\r\n        <ul>\r\n          <li><a href=\"/writing/ai-in-a-school-day/\">Where AI Actually Earns Its Keep in a School Day</a></li>\r\n          <li><a href=\"/writing/offline-first-education-tools/\">Offline-First Is a Pedagogical Decision</a></li>\r\n          <li><a href=\"/writing/ai-assisted-development/\">The Power of AI-Assisted Development in VS Code</a></li>\r\n        </ul>\r\n      </div>"
+  },
+  {
+    "slug": "maintenance-over-momentum",
+    "title": "Maintenance Over Momentum: Why Reliable Beats New",
+    "date": "November 2025",
+    "isoDate": "2025-11-01",
+    "readTime": "4 min read",
+    "tags": [
+      {
+        "type": "brand",
+        "label": "Systems"
+      },
+      {
+        "type": "warm",
+        "label": "Delivery"
+      }
+    ],
+    "keywords": "maintenance reliability operations incidents delivery velocity",
+    "excerpt": "Teams often celebrate velocity while quietly absorbing maintenance debt. Sustainable software delivery comes from reducing cognitive load and making systems easier to operate month after month.",
+    "leadHtml": "<p class=\"lead lead-spaced\">\r\n        Teams often celebrate velocity while quietly absorbing maintenance debt. Sustainable software delivery comes\r\n        from reducing cognitive load and making systems easier to operate month after month.\r\n      </p>",
+    "bodyHtml": "<p class=\"lead lead-spaced\">\r\n        Teams often celebrate velocity while quietly absorbing maintenance debt. Sustainable software delivery comes\r\n        from reducing cognitive load and making systems easier to operate month after month.\r\n      </p>\r\n      <h3>Signals a System Is Becoming Fragile</h3>\r\n      <ul>\r\n        <li>Small changes require coordination across too many files or people.</li>\r\n        <li>Incidents recur because root causes remain unaddressed.</li>\r\n        <li>Documentation lags behind actual runtime behavior.</li>\r\n        <li>Only one person can safely release a feature.</li>\r\n      </ul>\r\n      <div class=\"related-links\">\r\n        <p>Related reading</p>\r\n        <ul>\r\n          <li><a href=\"/writing/filling-market-gaps/\">Filling the Gaps Nobody Else Will Build For</a></li>\r\n          <li><a href=\"/writing/field-driven-releases/\">Field-Driven Releases: What Six OmenCore Updates Taught Me About Cadence</a></li>\r\n          <li><a href=\"/writing/ai-assisted-development/\">The Power of AI-Assisted Development in VS Code</a></li>\r\n          <li><a href=\"/writing/privacy-under-pressure/\">Designing Privacy Into Busy School Workflows</a></li>\r\n        </ul>\r\n      </div>"
+  },
+  {
+    "slug": "offline-first-education-tools",
+    "title": "Offline-First Is a Pedagogical Decision, Not Just a Technical One",
+    "date": "October 2025",
+    "isoDate": "2025-10-01",
+    "readTime": "5 min read",
+    "tags": [
+      {
+        "type": "brand",
+        "label": "Education"
+      },
+      {
+        "type": "warm",
+        "label": "Offline-First"
+      }
+    ],
+    "keywords": "offline first education tools learning classrooms sync connectivity",
+    "excerpt": "Connectivity constraints change classroom behavior. If software degrades under poor internet conditions, learning time is lost and trust in the tool drops quickly.",
+    "leadHtml": "<p class=\"lead lead-spaced\">\r\n        Connectivity constraints change classroom behavior. If software degrades under poor internet conditions,\r\n        learning time is lost and trust in the tool drops quickly.\r\n      </p>",
+    "bodyHtml": "<p class=\"lead lead-spaced\">\r\n        Connectivity constraints change classroom behavior. If software degrades under poor internet conditions,\r\n        learning time is lost and trust in the tool drops quickly.\r\n      </p>\r\n      <h3>What Good Offline Design Looks Like</h3>\r\n      <ul>\r\n        <li>Core learning paths stay available with zero network dependency.</li>\r\n        <li>Local storage keeps progress safe until sync is possible.</li>\r\n        <li>Teachers can still monitor essential progress signals offline.</li>\r\n        <li>Sync conflicts are visible and recoverable, not hidden.</li>\r\n      </ul>\r\n      <div class=\"related-links\">\r\n        <p>Related reading</p>\r\n        <ul>\r\n          <li><a href=\"/writing/ai-in-a-school-day/\">Where AI Actually Earns Its Keep in a School Day</a></li>\r\n          <li><a href=\"/writing/privacy-under-pressure/\">Designing Privacy Into Busy School Workflows</a></li>\r\n          <li><a href=\"/writing/maintenance-over-momentum/\">Maintenance Over Momentum</a></li>\r\n        </ul>\r\n      </div>"
+  }
+]

@@ -61,19 +61,26 @@ function initReveal() {
 
     targets.forEach((el) => observer.observe(el));
 
-    // Safety net: if intersection callbacks never arrive (throttled or
-    // embedded browsers), anything actually on screen still becomes
-    // visible after a beat — a hidden hero leaves a huge blank gap
-    // under the header. Below-fold sections keep their scroll reveal.
-    window.setTimeout(() => {
+    // Deep links (/projects#omencore) and the browser restoring a scroll
+    // position land mid-page: show anything already in view at once instead
+    // of waiting for the observer round-trip.
+    const revealInView = () => {
       targets.forEach((el) => {
         if (el.classList.contains('visible')) return;
         const box = el.getBoundingClientRect();
         if (box.top < window.innerHeight && box.bottom > 0) {
           el.classList.add('visible');
+          observer.unobserve(el);
         }
       });
-    }, 1200);
+    };
+    revealInView();
+
+    // Safety net: if intersection callbacks never arrive (throttled or
+    // embedded browsers), anything actually on screen still becomes
+    // visible after a beat — a hidden hero leaves a huge blank gap
+    // under the header. Below-fold sections keep their scroll reveal.
+    window.setTimeout(revealInView, 1200);
   } catch (error) {
     // Never let the reveal animation hide the page.
     console.error('[site] reveal observer failed', error);
@@ -155,9 +162,18 @@ function initMobileNav() {
 
 /* ---------- Header hide on scroll ---------- */
 
+let headerScrollBound = false;
+
 function initHeaderScroll() {
   const header = document.querySelector('.site-header');
   if (!header) return;
+  // The header persists across view transitions, so this listener is bound
+  // once per document — otherwise every navigation adds another scroll handler.
+  if (headerScrollBound) {
+    header.classList.remove('is-hidden');
+    return;
+  }
+  headerScrollBound = true;
 
   let lastY = window.scrollY;
   let ticking = false;
@@ -330,9 +346,16 @@ function initSplitHeadlines() {
 
     const wrapText = (text) => {
       const frag = document.createDocumentFragment();
+      let lastLine = null;
       text.split(/(\s+)/).forEach((chunk) => {
         if (!chunk.trim()) {
           frag.appendChild(document.createTextNode(chunk));
+          return;
+        }
+        // Punctuation that follows a space (e.g. ", not") must stay on the
+        // previous word's line box, or it can wrap onto a line of its own.
+        if (lastLine && /^[,.;:!?)\]]+$/.test(chunk)) {
+          lastLine.firstChild.textContent += chunk;
           return;
         }
         const line = document.createElement('span');
@@ -342,6 +365,7 @@ function initSplitHeadlines() {
         inner.textContent = chunk;
         line.appendChild(inner);
         frag.appendChild(line);
+        lastLine = line;
       });
       return frag;
     };
@@ -376,22 +400,32 @@ function initSplitHeadlines() {
 /* ---------- Global scroll listeners (attached once) ---------- */
 
 (function setupScrollListeners() {
+  let ticking = false;
+  const update = () => {
+    ticking = false;
+    const scrollTop = window.scrollY;
+    const scrollProgress = document.querySelector('.scroll-progress');
+    if (scrollProgress) {
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const ratio = docHeight > 0 ? Math.min(scrollTop / docHeight, 1) : 0;
+      scrollProgress.style.transform = `scaleX(${ratio.toFixed(4)})`;
+    }
+
+    const backToTop = document.getElementById('back-to-top');
+    if (backToTop) backToTop.classList.toggle('visible', scrollTop > 300);
+  };
+
   window.addEventListener(
     'scroll',
     () => {
-      const scrollProgress = document.querySelector('.scroll-progress');
-      if (scrollProgress) {
-        const scrollTop = window.scrollY;
-        const docHeight = document.documentElement.scrollHeight - window.innerHeight;
-        const scrollPercent = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
-        scrollProgress.style.width = scrollPercent + '%';
+      if (!ticking) {
+        ticking = true;
+        window.requestAnimationFrame(update);
       }
-
-      const backToTop = document.getElementById('back-to-top');
-      if (backToTop) backToTop.classList.toggle('visible', window.scrollY > 300);
     },
     { passive: true }
   );
+  update();
 })();
 
 /* ---------- Theme ---------- */

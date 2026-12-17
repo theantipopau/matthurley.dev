@@ -13,6 +13,10 @@ export interface GitHubRepo {
 // Snapshot taken 6 October 2026 — used whenever the GitHub API is unreachable
 // (offline builds, rate limits) so `npm run build` never fails on the network.
 const FALLBACK_REPOS: GitHubRepo[] = [
+  { name: 'Forgeframe', description: 'A lightweight Rust OS that feels like Windows: free Rust apps, a planned Windows compatibility layer, and a server edition. Early development.', stars: 0, language: 'Rust', url: 'https://github.com/theantipopau/Forgeframe', homepage: 'https://theantipopau.github.io/Forgeframe/', topics: ['rust', 'os'], fork: false, updatedAt: '2026-12-10' },
+  { name: 'firetv-debloat-launcher', description: 'Clean, ad-free Apple TV style home screen and reversible debloat tools for Amazon Fire TV. Optional Home Assistant link.', stars: 9, language: 'Java', url: 'https://github.com/theantipopau/firetv-debloat-launcher', homepage: null, topics: ['fire-tv', 'android'], fork: false, updatedAt: '2026-12-10' },
+  { name: 'Cortex', description: 'Windows desktop mission control for AI coding agents: one agent plans, others do the work.', stars: 0, language: 'JavaScript', url: 'https://github.com/theantipopau/Cortex', homepage: null, topics: ['ai', 'windows'], fork: false, updatedAt: '2026-12-08' },
+  { name: 'OpenPoseidon', description: 'Proteus — a modern front end and engine for Operation Flashpoint: Cold War Crisis, built on OpenPoseidon.', stars: 0, language: 'C++', url: 'https://github.com/theantipopau/OpenPoseidon', homepage: null, topics: ['game', 'engine'], fork: false, updatedAt: '2026-12-08' },
   { name: 'omencore', description: 'Advanced performance control for HP Omen laptops — fan tuning, RGB, hardware monitoring, and optimisation.', stars: 243, language: 'C#', url: 'https://github.com/theantipopau/omencore', homepage: 'https://omencore.info', topics: ['hp-omen', 'hardware', 'dotnet'], fork: false, updatedAt: '2026-10-01' },
   { name: 'slimarr', description: 'Automatically shrink your Plex library — find smaller, better-compressed releases on Usenet and replace bloated files overnight.', stars: 22, language: 'Python', url: 'https://github.com/theantipopau/slimarr', homepage: null, topics: ['plex', 'usenet', 'automation'], fork: false, updatedAt: '2026-09-20' },
   { name: 'windows11nontouchgamingoptimizer', description: 'A Windows 11 optimisation script for gamers on non-touch devices that want the best performance from their systems.', stars: 14, language: 'Batchfile', url: 'https://github.com/theantipopau/windows11nontouchgamingoptimizer', homepage: null, topics: ['windows', 'gaming'], fork: false, updatedAt: '2026-08-30' },
@@ -166,7 +170,8 @@ const RELEASE_REPOS = [
   'pccompanion',
   'portrait-stats',
   'gta5-rockstar-steam-launcher',
-  'xteve-reborn'
+  'xteve-reborn',
+  'firetv-debloat-launcher'
 ] as const;
 
 // Snapshot taken 7 October 2026 — used when the releases API is unreachable
@@ -177,7 +182,8 @@ const FALLBACK_RELEASES: Record<string, LatestRelease> = {
   pccompanion: { tag: 'v0.3', name: 'Radium PCs - v0.3', url: 'https://github.com/theantipopau/pccompanion/releases/tag/v0.3', publishedAt: '2026-07-13' },
   'portrait-stats': { tag: 'v0.3', name: 'v0.3 - Fan RPM, tray, and visual refresh', url: 'https://github.com/theantipopau/portrait-stats/releases/tag/v0.3', publishedAt: '2026-08-13' },
   'gta5-rockstar-steam-launcher': { tag: 'v2.0.0', name: 'v2.0.0 - RDR2 support + hardened error logging', url: 'https://github.com/theantipopau/gta5-rockstar-steam-launcher/releases/tag/v2.0.0', publishedAt: '2026-07-13' },
-  'xteve-reborn': { tag: 'v3.0.4', name: 'xteve-reborn 3.0.4', url: 'https://github.com/theantipopau/xteve-reborn/releases/tag/v3.0.4', publishedAt: '2026-09-24' }
+  'xteve-reborn': { tag: 'v3.0.4', name: 'xteve-reborn 3.0.4', url: 'https://github.com/theantipopau/xteve-reborn/releases/tag/v3.0.4', publishedAt: '2026-09-24' },
+  'firetv-debloat-launcher': { tag: 'v1.7.10', name: 'Fire TV Debloat Launcher v1.7.10', url: 'https://github.com/theantipopau/firetv-debloat-launcher/releases', publishedAt: '2026-12-01' }
 };
 
 const RELEASES_CACHE_KEY = '__matthurleyGithubReleases';
