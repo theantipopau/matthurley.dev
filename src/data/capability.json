@@ -1,0 +1,85 @@
+{
+  "brand": "matthurley.dev",
+  "name": "Matt Hurley",
+  "title": "Capability statement",
+  "tagline": "Practical, privacy-first software for education, hardware, and operations teams.",
+  "summary": "I design, build, and maintain software for schools, hardware makers, and small teams — under real constraints, with privacy built in from the start. I also work in senior leadership at a school in South East Queensland and run Hurley Computers, so the systems I ship are shaped by the people who have to operate them every day.",
+  "location": "South East Queensland, Australia",
+  "email": "matt@matthurley.dev",
+  "site": "matthurley.dev",
+  "github": "github.com/theantipopau",
+  "linkedin": "linkedin.com/in/matt-hurley-29471a149",
+  "services": [
+    {
+      "title": "Product engineering",
+      "text": "Full-stack builds from specification to shipped software across web, desktop, and mobile, with decisions documented as the work happens."
+    },
+    {
+      "title": "Systems and reliability",
+      "text": "Field-driven maintenance and hardening for software already in production, judged by what each release fixes."
+    },
+    {
+      "title": "Privacy-first architecture",
+      "text": "Governance-aware systems with explicit access boundaries and audit trails for environments where trust is the product."
+    },
+    {
+      "title": "Hardware-adjacent software",
+      "text": "Desktop tools that read real hardware and telemetry honestly — a missing sensor is reported as missing, never faked as zero."
+    }
+  ],
+  "work": [
+    {
+      "name": "STARS",
+      "kind": "Client delivery · Education",
+      "text": "Pastoral care platform for a school: Azure sign-in, role-based access, PB4L workflows, automated communication, and full audit visibility. Replaced disconnected spreadsheets with one governed record."
+    },
+    {
+      "name": "OmenCore",
+      "kind": "Open source · Hardware",
+      "text": "Hardware control for HP OMEN and Victus laptops: fan curves, thermals, power modes, undervolting, RGB, Windows CLI, and an automation rules engine. 80+ releases traced to real field reports."
+    },
+    {
+      "name": "Radium PCs Companion",
+      "kind": "Client product · Desktop",
+      "text": "Local-first Windows telemetry, diagnostics, and maintenance companion built for a PC builder. Tauri 2 and Rust, with a hard rule that missing sensors are never fabricated."
+    },
+    {
+      "name": "GridPilot",
+      "kind": "Active development · Education",
+      "text": "Local-first timetabling co-pilot that reads school .tfx/.sfx exports, finds clashes and load problems, proposes validated fixes, and exports a file the existing system re-reads. 256 tests passing."
+    }
+  ],
+  "proof": [
+    {
+      "value": "11+ yrs",
+      "label": "In education, from classroom teaching to senior leadership"
+    },
+    {
+      "value": "80+",
+      "label": "OmenCore releases since December 2025"
+    },
+    {
+      "value": "0",
+      "label": "Default tracking across every platform shipped"
+    },
+    {
+      "value": "QLD, AU",
+      "label": "Based in South East Queensland, working remotely"
+    }
+  ],
+  "process": [
+    {
+      "title": "Understand the constraints first",
+      "text": "Governance, staffing reality, and existing systems matter more than the feature list."
+    },
+    {
+      "title": "Build in reviewable increments",
+      "text": "Narrow, frequent releases that everyone involved can explain and test."
+    },
+    {
+      "title": "Maintain like it matters after launch",
+      "text": "Reliability, honest telemetry, and support are part of the build, not an afterthought."
+    }
+  ],
+  "cta": "Have a system that needs to hold up under real conditions? Tell me what it needs to do and who has to rely on it."
+}

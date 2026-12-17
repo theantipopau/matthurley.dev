@@ -9,7 +9,6 @@ const [popularRepos, starTotal, projectCount] = await Promise.all([
 ]);
 
 const allRepos = await getRepos();
-const southernSpear = allRepos.find((repo) => repo.name === 'SouthernSpear');
 const omencoreStars = allRepos.find((repo) => repo.name.toLowerCase() === 'omencore')?.stars ?? 0;
 
 // Latest release tags, read from the GitHub releases API at build time.
@@ -122,10 +121,9 @@ const starIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2.6 2
       </div>
     </div>
 
-    {southernSpear && (
-      <section class="feature-banner reveal">
+    <section class="feature-banner reveal">
         <div>
-          <p class="eyebrow">New Project</p>
+          <p class="eyebrow">In Development</p>
           <h2>Southern Spear</h2>
           <p class="lead mb-3">
             A free, original, Australian-inspired tactical multiplayer FPS built on Unreal Engine 5.8 and the
@@ -140,15 +138,14 @@ const starIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2.6 2
           </div>
           <div class="button-row">
             <a href="https://theantipopau.github.io/southernspear-site/" target="_blank" rel="noopener noreferrer" class="button primary">Visit the dev site</a>
-            <a href="https://github.com/theantipopau/SouthernSpear" target="_blank" rel="noopener noreferrer" class="button secondary">Source repo</a>
+            <a href="https://github.com/theantipopau/southernspear-site" target="_blank" rel="noopener noreferrer" class="button secondary">Site source</a>
             <a href="/projects#southernspear" class="button ghost">Case study</a>
           </div>
         </div>
         <div class="feature-banner-art" aria-hidden="true">
-          <img src="/projects/southernspear.webp" alt="" class="banner-logo" loading="lazy" decoding="async">
+          <img src="/projects/southernspear.webp" alt="" width="256" height="258" class="banner-logo" loading="lazy" decoding="async">
         </div>
       </section>
-    )}
 
     <section class="section reveal">
       <div class="section-head">
@@ -223,7 +220,7 @@ const starIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2.6 2
         <article class="project-card project-card-featured">
           <div class="project-head">
             <div class="project-identity">
-              <img src="/sophia-logo.png" alt="STARS logo" class="project-logo" loading="lazy" decoding="async">
+              <img src="/projects/sophia-logo.webp" alt="STARS logo" width="360" height="240" class="project-logo" loading="lazy" decoding="async">
               <div>
                 <p class="case-index">01 / Client Delivery</p>
                 <h3>STARS</h3>
@@ -247,7 +244,7 @@ const starIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2.6 2
         <article class="project-card">
           <div class="project-head">
             <div class="project-identity">
-              <img src="/omencore-logo.png" alt="OmenCore logo" class="project-logo" loading="lazy" decoding="async">
+              <img src="/projects/omencore-logo.webp" alt="OmenCore logo" width="256" height="171" class="project-logo" loading="lazy" decoding="async">
               <div>
                 <p class="case-index">02 / Open Source</p>
                 <h3>OmenCore <a class="pill brand inline-pill-gap" href={omencoreRelease.url} target="_blank" rel="noopener noreferrer">{omencoreRelease.tag}</a></h3>
@@ -268,7 +265,7 @@ const starIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2.6 2
         <article class="project-card">
           <div class="project-head">
             <div class="project-identity">
-              <img src="/radium-logo.png" alt="Radium PCs Companion logo" class="project-logo" loading="lazy" decoding="async">
+              <img src="/projects/radium-logo.webp" alt="Radium PCs Companion logo" width="96" height="96" class="project-logo" loading="lazy" decoding="async">
               <div>
                 <p class="case-index">03 / Client Product</p>
                 <h3>Radium PCs Companion <a class="pill warm inline-pill-gap" href={radiumRelease.url} target="_blank" rel="noopener noreferrer">{radiumRelease.tag}</a></h3>
@@ -370,7 +367,8 @@ const starIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2.6 2
       <p class="muted">Tell me what it needs to do and who has to rely on it. I'll tell you honestly whether it's a fit.</p>
       <div class="button-row mt-3">
         <a href="/contact" class="button primary">Start a project</a>
-        <a href="/writing" class="button secondary">Read the writing</a>
+        <a href="/capabilities" class="button secondary">Capability statement</a>
+        <a href="/writing" class="button ghost">Read the writing</a>
       </div>
     </section>
   </div>

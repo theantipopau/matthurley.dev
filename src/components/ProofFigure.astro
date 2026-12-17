@@ -1,0 +1,23 @@
+---
+interface Props {
+  src: string;
+  alt: string;
+  width: number;
+  height: number;
+  caption: string;
+  label?: string;
+  class?: string;
+}
+
+const { src, alt, width, height, caption, label, class: className = '' } = Astro.props;
+---
+
+<figure class={`proof-figure ${className}`}>
+  <div class="proof-frame">
+    <img src={src} alt={alt} width={width} height={height} loading="lazy" decoding="async" />
+  </div>
+  <figcaption>
+    {label && <span class="proof-label">{label}</span>}
+    <span>{caption}</span>
+  </figcaption>
+</figure>

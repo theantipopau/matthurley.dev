@@ -1,0 +1,86 @@
+[
+  {
+    "id": "southernspear",
+    "eyebrow": "CASE STUDY · GAME · IN DEVELOPMENT",
+    "title": "Southern Spear",
+    "meta": "Unreal Engine 5.8 · Lyra · C++20 · Pre-Alpha"
+  },
+  {
+    "id": "stars",
+    "eyebrow": "CASE STUDY · CLIENT DELIVERY",
+    "title": "STARS",
+    "meta": "Student Tracking and Recording System · Azure authentication · Audit trails"
+  },
+  {
+    "id": "omencore",
+    "eyebrow": "CASE STUDY · OPEN SOURCE",
+    "title": "OmenCore",
+    "meta": "Hardware control for HP OMEN and Victus · .NET 8 · 80+ releases"
+  },
+  {
+    "id": "pccompanion",
+    "eyebrow": "CASE STUDY · CLIENT PRODUCT",
+    "title": "Radium PCs Companion",
+    "meta": "Local-first Windows telemetry · Tauri 2 + Rust · Honest sensors"
+  },
+  {
+    "id": "gridpilot",
+    "eyebrow": "CASE STUDY · ACTIVE DEVELOPMENT",
+    "title": "GridPilot",
+    "meta": "Local-first school timetabling co-pilot · Python + Node · 256 tests"
+  },
+  {
+    "id": "aethercontrol",
+    "eyebrow": "CASE STUDY · ACTIVE DEVELOPMENT",
+    "title": "Aether Control",
+    "meta": "WinUI 3 + .NET 8 · Hardware dashboard · RGB · Reversible fan control"
+  },
+  {
+    "id": "forgeframe",
+    "eyebrow": "CASE STUDY · EARLY DEVELOPMENT",
+    "title": "Forgeframe",
+    "meta": "Rust operating system · Limine + UEFI · Milestones M0–M3 done"
+  },
+  {
+    "id": "proteus",
+    "eyebrow": "CASE STUDY · ACTIVE DEVELOPMENT",
+    "title": "Proteus",
+    "meta": "A modern front end for Operation Flashpoint · DirectX 12 · FSR 4.1.1"
+  },
+  {
+    "id": "firetv-debloat",
+    "eyebrow": "CASE STUDY · OPEN SOURCE",
+    "title": "Fire TV Debloat Launcher",
+    "meta": "Ad-free home screen · Reversible debloat · Tested on Fire OS 7"
+  },
+  {
+    "id": "xteve",
+    "eyebrow": "CASE STUDY · MAINTAINED FORK",
+    "title": "xTeVe Reborn",
+    "meta": "M3U/EPG proxy for Plex DVR, Emby and Jellyfin · Go"
+  },
+  {
+    "id": "slimarr",
+    "eyebrow": "CASE STUDY · OPEN SOURCE",
+    "title": "Slimarr",
+    "meta": "Automated Plex library compression via Usenet · Python + React"
+  },
+  {
+    "id": "portrait-stats",
+    "eyebrow": "CASE STUDY · OPEN SOURCE",
+    "title": "Portrait Stats",
+    "meta": "System monitor built for a portrait secondary display · C# + .NET"
+  },
+  {
+    "id": "rigmateau",
+    "eyebrow": "CASE STUDY · LIVE PROJECT",
+    "title": "RigMateAU",
+    "meta": "Australian PC builder and price comparison · Next.js on Cloudflare Workers"
+  },
+  {
+    "id": "brightbound",
+    "eyebrow": "CASE STUDY · LIVE PRODUCT",
+    "title": "BrightBound Adventures",
+    "meta": "Offline-first literacy and numeracy games for ages 4–12 · Flutter"
+  }
+]

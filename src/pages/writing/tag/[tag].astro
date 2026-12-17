@@ -1,0 +1,89 @@
+---
+import Layout from '../../../layouts/Layout.astro';
+import { posts, getTags, postsWithTag, tagSlug } from '../../../data/writing';
+
+export function getStaticPaths() {
+  return getTags(posts).map((tag) => ({
+    params: { tag: tag.slug },
+    props: {
+      tag,
+      taggedPosts: postsWithTag(tag.slug, posts),
+      allTags: getTags(posts)
+    }
+  }));
+}
+
+const { tag, taggedPosts, allTags } = Astro.props;
+
+const tagJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'CollectionPage',
+  name: `Writing on ${tag.label} | matthurley.dev`,
+  url: `https://matthurley.dev/writing/tag/${tag.slug}/`,
+  mainEntity: {
+    '@type': 'ItemList',
+    itemListElement: taggedPosts.map((post, index) => ({
+      '@type': 'Article',
+      position: index + 1,
+      headline: post.title,
+      url: `https://matthurley.dev/writing/${post.slug}/`
+    }))
+  }
+};
+---
+
+<Layout
+  title={`Writing on ${tag.label} | matthurley.dev`}
+  description={`Articles by Matt Hurley tagged ${tag.label}: practical notes on software delivery, architecture and privacy.`}
+  jsonLd={tagJsonLd}
+>
+  <div class="container page-shell">
+    <p class="post-back reveal"><a href="/writing">← All writing</a></p>
+
+    <section class="page-hero reveal">
+      <p class="eyebrow">Writing · Tag</p>
+      <h1>Writing on <span class="text-gradient">{tag.label}</span>.</h1>
+      <p class="lead">
+        {taggedPosts.length} {taggedPosts.length === 1 ? 'article' : 'articles'} tagged {tag.label}. Browse every
+        topic below, or search all writing.
+      </p>
+      <nav class="tag-cloud" aria-label="Browse writing by tag">
+        <a class="tag brand tag-active" href="/writing/">All {posts.length}</a>
+        {allTags.map((other) => (
+          <a
+            class={`tag ${other.type}${other.slug === tag.slug ? ' tag-active' : ''}`}
+            href={`/writing/tag/${other.slug}/`}
+            aria-current={other.slug === tag.slug ? 'page' : undefined}
+          >
+            {other.label} <span>{other.count}</span>
+          </a>
+        ))}
+      </nav>
+    </section>
+
+    {taggedPosts.map((post) => (
+      <article class="article-card reveal">
+        <div class="article-meta">
+          <span class="date">{post.date}</span>
+          {post.tags.map((postTag) => (
+            <a class={`tag ${postTag.type}`} href={`/writing/tag/${tagSlug(postTag.label)}/`}>{postTag.label}</a>
+          ))}
+          <span class="read-time">{post.readTime}</span>
+        </div>
+        <h2><a class="plain-link" href={`/writing/${post.slug}/`}>{post.title}</a></h2>
+        <p class="lead lead-spaced">{post.excerpt}</p>
+        <a href={`/writing/${post.slug}/`} class="button secondary">Read article</a>
+      </article>
+    ))}
+
+    <section class="support-banner reveal">
+      <p class="eyebrow">Keep Exploring</p>
+      <h2 class="mb-3">Want new posts by email or RSS?</h2>
+      <p class="muted">Subscribe on the writing page, or use the RSS feed in any reader.</p>
+      <div class="button-row mt-3">
+        <a href="/writing" class="button primary">All writing</a>
+        <a href="/rss.xml" class="button secondary">RSS feed</a>
+      </div>
+    </section>
+  </div>
+</Layout>

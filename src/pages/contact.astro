@@ -2,6 +2,8 @@
 import Layout from '../layouts/Layout.astro';
 import { jsAsset } from '../data/build';
 
+const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? '';
+
 const contactJsonLd = {
   '@context': 'https://schema.org',
   '@type': 'ContactPage',
@@ -24,7 +26,8 @@ const contactJsonLd = {
         needs to do, who has to rely on it, and I'll give you a straight answer on whether it's a fit.
       </p>
       <div class="button-row">
-        <a href="mailto:matt@matthurley.dev" class="button primary">Email matt@matthurley.dev</a>
+        <a href="#inquiry" class="button primary">Send an inquiry</a>
+        <a href="mailto:matt@matthurley.dev" class="button secondary">Email matt@matthurley.dev</a>
         <button id="copy-email" class="copy-email" type="button">Copy Email</button>
       </div>
     </section>
@@ -53,6 +56,75 @@ const contactJsonLd = {
         <h3>LinkedIn</h3>
         <p>Matt Hurley</p>
       </a>
+    </section>
+
+    <section id="inquiry" class="surface reveal inquiry-section" aria-labelledby="inquiry-title">
+      <div class="section-head">
+        <p class="eyebrow">Project inquiry</p>
+        <h2 id="inquiry-title">Tell me what the system needs to do.</h2>
+        <p class="lead">
+          I read every inquiry myself and reply personally, usually within a few business days. Fields marked *
+          are required.
+        </p>
+      </div>
+      <form class="inquiry-form" data-form="contact" data-api="/api/contact" action="/api/contact" method="post">
+        <div class="form-grid">
+          <div class="form-field">
+            <label class="field-label" for="inquiry-name">Name *</label>
+            <input id="inquiry-name" class="filter-input" type="text" name="name" autocomplete="name" maxlength="120" required>
+          </div>
+          <div class="form-field">
+            <label class="field-label" for="inquiry-email">Email *</label>
+            <input id="inquiry-email" class="filter-input" type="email" name="email" autocomplete="email" inputmode="email" maxlength="254" required>
+          </div>
+          <div class="form-field">
+            <label class="field-label" for="inquiry-organisation">Organisation <span class="field-optional">(optional)</span></label>
+            <input id="inquiry-organisation" class="filter-input" type="text" name="organisation" autocomplete="organization" maxlength="160">
+          </div>
+          <div class="form-field">
+            <label class="field-label" for="inquiry-project-type">Project type</label>
+            <select id="inquiry-project-type" class="filter-input" name="projectType">
+              <option value="">Choose one (optional)</option>
+              <option value="New software build">New software build</option>
+              <option value="Harden or maintain an existing system">Harden or maintain an existing system</option>
+              <option value="Web or desktop product">Web or desktop product</option>
+              <option value="School or education platform">School or education platform</option>
+              <option value="Not sure yet">Not sure yet</option>
+            </select>
+          </div>
+          <div class="form-field form-field-full">
+            <label class="field-label" for="inquiry-budget">Budget or timeline <span class="field-optional">(optional)</span></label>
+            <select id="inquiry-budget" class="filter-input" name="budget">
+              <option value="">Choose one (optional)</option>
+              <option value="Not sure yet">Not sure yet</option>
+              <option value="Under A$5,000">Under A$5,000</option>
+              <option value="A$5,000 – A$15,000">A$5,000 – A$15,000</option>
+              <option value="A$15,000 – A$50,000">A$15,000 – A$50,000</option>
+              <option value="A$50,000+">A$50,000+</option>
+              <option value="Ongoing support or retainer">Ongoing support or retainer</option>
+            </select>
+          </div>
+          <div class="form-field form-field-full">
+            <label class="field-label" for="inquiry-message">What does the system need to do? *</label>
+            <textarea id="inquiry-message" class="filter-input" name="message" rows="6" minlength="10" maxlength="5000" required placeholder="Who relies on it, what breaks today, and what 'done' looks like."></textarea>
+          </div>
+        </div>
+        <div class="hp-field" aria-hidden="true">
+          <label for="inquiry-company">Company website</label>
+          <input id="inquiry-company" type="text" name="company_website" tabindex="-1" autocomplete="off">
+        </div>
+        {turnstileSiteKey && (
+          <div class="turnstile-slot" data-turnstile data-sitekey={turnstileSiteKey} data-action="contact"></div>
+        )}
+        <div class="form-actions">
+          <button class="button primary" type="submit" data-submit-label="Send inquiry">Send inquiry</button>
+          <p class="form-note mb-0">
+            Prefer email? Write to <a href="mailto:matt@matthurley.dev">matt@matthurley.dev</a>. Your details are
+            used only to reply to this inquiry.
+          </p>
+        </div>
+        <p class="form-status" role="status" aria-live="polite" data-status></p>
+      </form>
     </section>
 
     <section class="surface reveal">
@@ -92,5 +164,6 @@ const contactJsonLd = {
     </section>
   </div>
 
+  <script defer src={jsAsset('forms.js')}></script>
   <script defer src={jsAsset('contact.js')}></script>
 </Layout>

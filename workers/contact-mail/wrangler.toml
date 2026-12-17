@@ -1,0 +1,10 @@
+name = "matthurley-contact-mail"
+main = "index.js"
+compatibility_date = "2026-03-19"
+account_id = "c54f3f1bd51c54c0b1040f11c0b5c869"
+workers_dev = true
+
+# Sends only to the verified Email Routing destination address.
+[[send_email]]
+name = "EMAIL"
+destination_address = "matt.hurley91@gmail.com"

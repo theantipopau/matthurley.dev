@@ -1,6 +1,8 @@
 ---
 import Layout from '../../layouts/Layout.astro';
-import posts from '../../data/writing-posts.json';
+import SubscribeForm from '../../components/SubscribeForm.astro';
+import { jsAsset } from '../../data/build';
+import { posts, addHeadingIds, getRelatedPosts, tagSlug } from '../../data/writing';
 
 export function getStaticPaths() {
   return posts.map((post, index) => ({
@@ -15,6 +17,10 @@ export function getStaticPaths() {
 
 const { post, newer, older } = Astro.props;
 
+const { html: bodyHtml, toc } = addHeadingIds(post.bodyHtml);
+const related = getRelatedPosts(post, posts, 3);
+const shareImage = `https://matthurley.dev/og/writing/${post.slug}.png`;
+
 const postJsonLd = {
   '@context': 'https://schema.org',
   '@type': 'BlogPosting',
@@ -23,8 +29,10 @@ const postJsonLd = {
   datePublished: post.isoDate,
   url: `https://matthurley.dev/writing/${post.slug}/`,
   mainEntityOfPage: `https://matthurley.dev/writing/${post.slug}/`,
+  image: [shareImage],
   articleSection: post.tags[0]?.label,
   keywords: post.tags.map((t) => t.label).join(', '),
+  inLanguage: 'en-AU',
   author: {
     '@type': 'Person',
     name: 'Matt Hurley',
@@ -38,19 +46,44 @@ const postJsonLd = {
 };
 ---
 
-<Layout title={`${post.title} | matthurley.dev`} description={post.excerpt} jsonLd={postJsonLd}>
+<Layout
+  title={`${post.title} | matthurley.dev`}
+  description={post.excerpt}
+  jsonLd={postJsonLd}
+  ogImage={`/og/writing/${post.slug}.png`}
+  ogType="article"
+  publishedTime={post.isoDate}
+  section={post.tags[0]?.label}
+  tags={post.tags.map((tag) => tag.label)}
+>
   <div class="container page-shell">
     <p class="post-back reveal"><a href="/writing">← All writing</a></p>
 
     <article class="article-card reveal">
       <div class="article-meta">
         <span class="date">{post.date}</span>
-        {post.tags.map((tag) => <span class={`tag ${tag.type}`}>{tag.label}</span>)}
+        {post.tags.map((tag) => (
+          <a class={`tag ${tag.type}`} href={`/writing/tag/${tagSlug(tag.label)}/`}>{tag.label}</a>
+        ))}
         <span class="read-time">{post.readTime}</span>
       </div>
       <h1 class="article-title">{post.title}</h1>
-      <div class="article-body" set:html={post.bodyHtml} />
+
+      {toc.length >= 3 && (
+        <nav class="post-toc" aria-labelledby="post-toc-title">
+          <h2 id="post-toc-title">On this page</h2>
+          <ol>
+            {toc.map((item) => (
+              <li><a href={`#${item.id}`}>{item.text}</a></li>
+            ))}
+          </ol>
+        </nav>
+      )}
+
+      <div class="article-body" set:html={bodyHtml} />
     </article>
+
+    <SubscribeForm />
 
     {(newer || older) && (
       <nav class="post-nav reveal" aria-label="More writing">
@@ -68,5 +101,29 @@ const postJsonLd = {
         ) : <span />}
       </nav>
     )}
+
+    {related.length > 0 && (
+      <section class="related-posts reveal" aria-labelledby="related-title">
+        <div class="section-head">
+          <p class="eyebrow">Keep reading</p>
+          <h2 id="related-title">Related writing</h2>
+        </div>
+        <div class="related-grid">
+          {related.map((item) => (
+            <article class="related-card">
+              <div class="article-meta">
+                <span class="date">{item.date}</span>
+                <span class="read-time">{item.readTime}</span>
+              </div>
+              <h3><a class="plain-link" href={`/writing/${item.slug}/`}>{item.title}</a></h3>
+              <p>{item.excerpt}</p>
+              <a href={`/writing/${item.slug}/`} class="button secondary">Read article</a>
+            </article>
+          ))}
+        </div>
+      </section>
+    )}
   </div>
+
+  <script defer src={jsAsset('forms.js')}></script>
 </Layout>

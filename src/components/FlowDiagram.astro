@@ -1,0 +1,33 @@
+---
+interface Step {
+  label: string;
+  detail: string;
+}
+
+interface Props {
+  title: string;
+  steps: Step[];
+  caption?: string;
+}
+
+const { title, steps, caption } = Astro.props;
+---
+
+<figure class="flow-figure">
+  <div class="flow-head">
+    <span class="proof-label">How it fits together</span>
+    <strong>{title}</strong>
+  </div>
+  <ol class="flow-steps">
+    {steps.map((step, index) => (
+      <li class="flow-step">
+        <span class="flow-index" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+        <span class="flow-copy">
+          <strong>{step.label}</strong>
+          <span>{step.detail}</span>
+        </span>
+      </li>
+    ))}
+  </ol>
+  {caption && <figcaption>{caption}</figcaption>}
+</figure>

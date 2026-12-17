@@ -1,0 +1,23 @@
+name: Site monitor
+
+# Uptime, TLS certificate expiry, and domain email DNS (MX / SPF / DMARC).
+on:
+  schedule:
+    - cron: '23 */6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  monitor:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Check live site, TLS certificate and email DNS
+        run: node scripts/check-site.mjs

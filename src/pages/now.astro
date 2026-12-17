@@ -1,0 +1,168 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { getLatestReleases, formatReleaseDate } from '../data/github';
+import { posts } from '../data/writing';
+
+const releases = await getLatestReleases();
+const repoLabels: Record<string, string> = {
+  omencore: 'OmenCore',
+  slimarr: 'Slimarr',
+  pccompanion: 'Radium PCs Companion',
+  'portrait-stats': 'Portrait Stats',
+  'gta5-rockstar-steam-launcher': 'GTA V Steam Launcher',
+  'xteve-reborn': 'xTeVe Reborn',
+  'firetv-debloat-launcher': 'Fire TV Debloat Launcher'
+};
+const latestReleases = Object.entries(releases)
+  .filter(([, rel]) => Boolean(rel))
+  .map(([repo, rel]) => ({
+    repo,
+    label: repoLabels[repo] ?? repo,
+    tag: rel!.tag,
+    url: rel!.url,
+    publishedAt: rel!.publishedAt
+  }))
+  .sort((a, b) => (b.publishedAt || '').localeCompare(a.publishedAt || ''));
+
+const recentPosts = posts.slice(0, 4);
+const updated = new Date().toLocaleDateString('en-AU', {
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+  timeZone: 'Australia/Brisbane'
+});
+const updatedIso = new Date().toISOString().slice(0, 10);
+
+const focus = [
+  {
+    name: 'Southern Spear',
+    status: 'Pre-alpha',
+    text: 'Private repository with a public dev site and rolling changelog. No playable build or release date announced yet.',
+    href: '/projects#southernspear'
+  },
+  {
+    name: 'Forgeframe',
+    status: 'M0–M3 done',
+    text: 'Kernel, scheduler, interactive shell, FAT32 VFS and exec from disk work in QEMU. The M4 desktop slice is next.',
+    href: '/projects#forgeframe'
+  },
+  {
+    name: 'Aether Control',
+    status: 'Active development',
+    text: 'Dashboard, Portrait Mode, Optimisation Centre and direct-HID RGB are built in tracked phases. No packaged release yet.',
+    href: '/projects#aethercontrol'
+  },
+  {
+    name: 'Proteus',
+    status: 'Active development',
+    text: 'DirectX 12 runs on AMD RDNA 4, FSR 4.1.1 upscaling works, and the menus share the ProteusTheme design system.',
+    href: '/projects#proteus'
+  }
+];
+
+const nowJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebPage',
+  name: 'Now — matthurley.dev',
+  url: 'https://matthurley.dev/now/',
+  dateModified: updatedIso,
+  description: 'What Matt Hurley is building and shipping now: current project phases, latest releases and recent writing.'
+};
+---
+
+<Layout
+  title="Now | matthurley.dev"
+  description="What Matt Hurley is building and shipping now: current project phases, latest releases and recent writing."
+  jsonLd={nowJsonLd}
+  ogImage="/og/now.png"
+>
+  <div class="container page-shell">
+    <section class="page-hero reveal">
+      <p class="eyebrow">Now</p>
+      <h1>What I am building and shipping <span class="text-gradient">right now</span>.</h1>
+      <p class="lead">
+        A short build log for this site. Release tags and star counts below are read from GitHub when the site
+        builds, so this page moves with the work instead of going stale.
+      </p>
+      <p class="muted mb-0">Last rebuilt {updated}. Current base: South East Queensland, Australia.</p>
+      <div class="button-row">
+        <a href="/projects" class="button primary">See all work</a>
+        <a href="/capabilities" class="button secondary">Capability statement</a>
+        <a href="/contact" class="button ghost">Start a project</a>
+      </div>
+    </section>
+
+    <section class="section reveal">
+      <div class="section-head">
+        <p class="eyebrow">Current focus</p>
+        <h2>Four builds on the bench</h2>
+      </div>
+      <div class="feature-grid">
+        {focus.map((item) => (
+          <article class="feature-card">
+            <span class="pill soft now-status">{item.status}</span>
+            <h3>{item.name}</h3>
+            <p>{item.text}</p>
+            <p class="mt-3 mb-0"><a href={item.href}>Read the case study →</a></p>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <section class="section reveal">
+      <div class="section-head">
+        <p class="eyebrow">Latest releases</p>
+        <h2>Fresh from GitHub</h2>
+        <p class="lead">The newest release for each versioned project, sorted by publish date at build time.</p>
+      </div>
+      <ul class="now-list">
+        {latestReleases.map((rel) => (
+          <li class="now-item">
+            <div>
+              <strong>{rel.label}</strong>
+              <span class="now-tag">{rel.tag}</span>
+            </div>
+            <div class="now-meta">
+              {rel.publishedAt && <span>{formatReleaseDate(rel.publishedAt)}</span>}
+              <a href={rel.url} target="_blank" rel="noopener noreferrer">Release notes ↗</a>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="section reveal">
+      <div class="section-head">
+        <p class="eyebrow">Recent writing</p>
+        <h2>Latest field notes</h2>
+      </div>
+      <ul class="now-list">
+        {recentPosts.map((post) => (
+          <li class="now-item">
+            <div>
+              <strong><a class="plain-link" href={`/writing/${post.slug}/`}>{post.title}</a></strong>
+              <span class="now-meta">{post.date} · {post.readTime}</span>
+            </div>
+            <div class="now-meta">
+              {post.tags.map((tag) => <span class="tag brand">{tag.label}</span>)}
+            </div>
+          </li>
+        ))}
+      </ul>
+      <div class="button-row">
+        <a href="/writing" class="button secondary">Read all writing</a>
+        <a href="/rss.xml" class="button ghost">RSS feed</a>
+      </div>
+    </section>
+
+    <section class="support-banner reveal">
+      <p class="eyebrow">Build log</p>
+      <h2 class="mb-3">Want the long version of any of these?</h2>
+      <p class="muted">The projects page goes deep on trade-offs, screenshots and what is deliberately not done yet.</p>
+      <div class="button-row mt-3">
+        <a href="/projects" class="button primary">Open the case studies</a>
+        <a href="/contact" class="button secondary">Start a project</a>
+      </div>
+    </section>
+  </div>
+</Layout>

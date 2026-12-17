@@ -1,12 +1,16 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import SubscribeForm from '../components/SubscribeForm.astro';
 import { jsAsset } from '../data/build';
-import posts from '../data/writing-posts.json';
+import { posts, getTags, tagSlug } from '../data/writing';
+
+const tags = getTags(posts);
 
 const writingJsonLd = {
   '@context': 'https://schema.org',
   '@type': 'ItemList',
   name: 'Writing by matthurley.dev',
+  url: 'https://matthurley.dev/writing',
   itemListElement: posts.map((post, index) => ({
     '@type': 'Article',
     position: index + 1,
@@ -33,13 +37,23 @@ const writingJsonLd = {
         <input id="writing-filter" class="filter-input" type="search" placeholder="Search articles by topic, tag, method, or keyword" aria-label="Search writing">
         <button id="clear-writing-filter" class="copy-email" type="button">Clear</button>
       </div>
+      <nav class="tag-cloud" aria-label="Browse writing by tag">
+        <a class="tag brand tag-active" href="/writing/" aria-current="page">All <span>{posts.length}</span></a>
+        {tags.map((tag) => (
+          <a class={`tag ${tag.type}`} href={`/writing/tag/${tag.slug}/`}>
+            {tag.label} <span>{tag.count}</span>
+          </a>
+        ))}
+      </nav>
     </section>
 
     {posts.map((post) => (
       <article class="article-card reveal" data-writing={`${post.keywords} ${post.tags.map((t) => t.label).join(' ')}`}>
         <div class="article-meta">
           <span class="date">{post.date}</span>
-          {post.tags.map((tag) => <span class={`tag ${tag.type}`}>{tag.label}</span>)}
+          {post.tags.map((tag) => (
+            <a class={`tag ${tag.type}`} href={`/writing/tag/${tagSlug(tag.label)}/`}>{tag.label}</a>
+          ))}
           <span class="read-time">{post.readTime}</span>
         </div>
         <h2><a class="plain-link" href={`/writing/${post.slug}/`}>{post.title}</a></h2>
@@ -49,6 +63,8 @@ const writingJsonLd = {
     ))}
 
     <div id="writing-filter-empty" class="no-results">No articles matched your search. Try vibe coding, ai, game dev, education, privacy, market gaps, open source, or maintenance.</div>
+
+    <SubscribeForm />
 
     <section class="surface reveal">
       <h2>More Topics In Progress</h2>
@@ -84,4 +100,5 @@ const writingJsonLd = {
   </div>
 
   <script defer src={jsAsset('writing.js')}></script>
+  <script defer src={jsAsset('forms.js')}></script>
 </Layout>

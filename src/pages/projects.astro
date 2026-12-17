@@ -1,7 +1,21 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import ProofFigure from '../components/ProofFigure.astro';
+import OutcomeStrip from '../components/OutcomeStrip.astro';
+import FlowDiagram from '../components/FlowDiagram.astro';
+import shareImages from '../data/share-images.json';
 import { getRepos, getLatestReleases, formatReleaseDate } from '../data/github';
 import { jsAsset } from '../data/build';
+
+const shareImageIds = new Set(shareImages.map((item) => item.id));
+const shareUrl = (id: string) => (shareImageIds.has(id) ? `https://matthurley.dev/og/projects/${id}.png` : undefined);
+const app = (name: string, applicationCategory: string, id?: string, softwareVersion?: string) => ({
+  '@type': 'SoftwareApplication',
+  name,
+  applicationCategory,
+  ...(softwareVersion ? { softwareVersion } : {}),
+  ...(id && shareUrl(id) ? { image: shareUrl(id) } : {})
+});
 
 const repos = await getRepos();
 
@@ -36,27 +50,27 @@ const projectsJsonLd = {
   name: 'Work by matthurley.dev',
   url: 'https://matthurley.dev/projects',
   hasPart: [
-    { '@type': 'SoftwareApplication', name: 'Southern Spear', applicationCategory: 'GameApplication' },
-    { '@type': 'SoftwareApplication', name: 'STARS', applicationCategory: 'EducationApplication' },
-    { '@type': 'SoftwareApplication', name: 'OmenCore', applicationCategory: 'UtilitiesApplication', softwareVersion: omencoreRelease.tag.replace(/^v/, '') },
-    { '@type': 'SoftwareApplication', name: 'GridPilot', applicationCategory: 'EducationApplication' },
-    { '@type': 'SoftwareApplication', name: 'Aether Control', applicationCategory: 'UtilitiesApplication' },
-    { '@type': 'SoftwareApplication', name: 'Forgeframe', applicationCategory: 'OperatingSystem' },
-    { '@type': 'SoftwareApplication', name: 'Proteus', applicationCategory: 'GameApplication' },
-    { '@type': 'SoftwareApplication', name: 'Fire TV Debloat Launcher', applicationCategory: 'UtilitiesApplication', softwareVersion: firetvRelease.tag.replace(/^v/, '') },
-    { '@type': 'SoftwareApplication', name: 'Cortex', applicationCategory: 'DeveloperApplication' },
-    { '@type': 'SoftwareApplication', name: 'Radium PCs Companion', applicationCategory: 'UtilitiesApplication' },
-    { '@type': 'SoftwareApplication', name: 'RigMateAU', applicationCategory: 'ShoppingApplication' },
-    { '@type': 'SoftwareApplication', name: 'BrightBound Adventures', applicationCategory: 'GameApplication' },
-    { '@type': 'SoftwareApplication', name: 'RelayDesk', applicationCategory: 'SecurityApplication' },
-    { '@type': 'SoftwareApplication', name: 'Slimarr', applicationCategory: 'UtilitiesApplication', softwareVersion: slimarrRelease.tag.replace(/^v/, '') },
-    { '@type': 'SoftwareApplication', name: 'xTeVe Reborn', applicationCategory: 'MultimediaApplication' },
-    { '@type': 'SoftwareApplication', name: 'ShelfSignal', applicationCategory: 'ShoppingApplication' },
-    { '@type': 'SoftwareApplication', name: 'Portrait Stats', applicationCategory: 'UtilitiesApplication' },
-    { '@type': 'SoftwareApplication', name: 'PulseLAN', applicationCategory: 'UtilitiesApplication' },
-    { '@type': 'SoftwareApplication', name: 'MouseTune', applicationCategory: 'UtilitiesApplication' },
-    { '@type': 'SoftwareApplication', name: 'Echoes of the Riftwar', applicationCategory: 'GameApplication' },
-    { '@type': 'SoftwareApplication', name: 'PageCue', applicationCategory: 'LifestyleApplication' }
+    app('Southern Spear', 'GameApplication', 'southernspear'),
+    app('STARS', 'EducationApplication', 'stars'),
+    app('OmenCore', 'UtilitiesApplication', 'omencore', omencoreRelease.tag.replace(/^v/, '')),
+    app('GridPilot', 'EducationApplication', 'gridpilot'),
+    app('Aether Control', 'UtilitiesApplication', 'aethercontrol'),
+    app('Forgeframe', 'OperatingSystem', 'forgeframe'),
+    app('Proteus', 'GameApplication', 'proteus'),
+    app('Fire TV Debloat Launcher', 'UtilitiesApplication', 'firetv-debloat', firetvRelease.tag.replace(/^v/, '')),
+    app('Cortex', 'DeveloperApplication'),
+    app('Radium PCs Companion', 'UtilitiesApplication', 'pccompanion'),
+    app('RigMateAU', 'ShoppingApplication', 'rigmateau'),
+    app('BrightBound Adventures', 'GameApplication', 'brightbound'),
+    app('RelayDesk', 'SecurityApplication'),
+    app('Slimarr', 'UtilitiesApplication', 'slimarr', slimarrRelease.tag.replace(/^v/, '')),
+    app('xTeVe Reborn', 'MultimediaApplication', 'xteve'),
+    app('ShelfSignal', 'ShoppingApplication'),
+    app('Portrait Stats', 'UtilitiesApplication', 'portrait-stats'),
+    app('PulseLAN', 'UtilitiesApplication'),
+    app('MouseTune', 'UtilitiesApplication'),
+    app('Echoes of the Riftwar', 'GameApplication'),
+    app('PageCue', 'LifestyleApplication')
   ]
 };
 
@@ -108,7 +122,7 @@ const chips = [
         <article class="project-card project-card-featured" data-project="southern spear fps unreal engine 5.8 lyra c++ game tactical australian pre-alpha steam multiplayer">
           <div class="project-head">
             <div class="project-identity">
-              <img src="/projects/southernspear.webp" alt="Southern Spear logo" class="project-logo" loading="lazy" decoding="async">
+              <img src="/projects/southernspear.webp" alt="Southern Spear logo" width="256" height="258" class="project-logo" loading="lazy" decoding="async">
               <div>
                 <p class="case-index">01 / Game — In Development</p>
                 <h2>Southern Spear <span class="pill warm inline-pill-gap">Pre-Alpha</span></h2>
@@ -117,7 +131,7 @@ const chips = [
             </div>
             <div class="button-row">
               <a href="https://theantipopau.github.io/southernspear-site/" target="_blank" rel="noopener noreferrer" class="button primary">Dev Site</a>
-              <a href="https://github.com/theantipopau/SouthernSpear" target="_blank" rel="noopener noreferrer" class="button secondary">GitHub</a>
+              <a href="https://theantipopau.github.io/southernspear-site/changelog.html" target="_blank" rel="noopener noreferrer" class="button secondary">Changelog</a>
             </div>
           </div>
 
@@ -136,6 +150,24 @@ const chips = [
             positioning and communication beat reflexes — and where every rank is earned in the field rather
             than bought.
           </p>
+
+          <OutcomeStrip
+            label="Southern Spear at a glance"
+            items={[
+              { value: 'UE 5.8', label: 'Built on Unreal Engine 5.8 and the Lyra Starter Game' },
+              { value: 'C++20', label: 'Gameplay code; the development repository stays private' },
+              { value: 'Pre-alpha', label: 'No playable build or release date announced yet' }
+            ]}
+          />
+
+          <ProofFigure
+            src="/proof/southernspear-keyart.webp"
+            alt="Southern Spear key art: soldiers and vehicles in an Australian outback valley at sunset, with helicopters overhead"
+            width={1200}
+            height={630}
+            label="Key art"
+            caption="Public key art from the Southern Spear site — artwork for a pre-alpha project, not a gameplay capture."
+          />
 
           <div class="project-columns">
             <div>
@@ -171,7 +203,7 @@ const chips = [
         <article class="project-card project-card-featured" data-project="stars pastoral care education azure pb4l tracking client delivery flagship">
           <div class="project-head">
             <div class="project-identity">
-              <img src="/sophia-logo.png" alt="STARS logo" class="project-logo" loading="lazy" decoding="async">
+              <img src="/projects/sophia-logo.webp" alt="STARS logo" width="360" height="240" class="project-logo" loading="lazy" decoding="async">
               <div>
                 <p class="case-index">02 / Client Delivery</p>
                 <h2>STARS</h2>
@@ -193,6 +225,26 @@ const chips = [
             wellbeing, behavior trends, and intervention history — without relying on disconnected spreadsheets
             or manual, easily-lost processes.
           </p>
+
+          <OutcomeStrip
+            label="STARS at a glance"
+            items={[
+              { value: '1 record', label: 'Behaviour, affirmations and incidents in one place' },
+              { value: '3 roles', label: 'Staff, leaders and administrators' },
+              { value: 'Synthetic', label: 'Data used in the public demo environment' }
+            ]}
+          />
+
+          <FlowDiagram
+            title="One governed record for pastoral care"
+            caption="Conceptual flow drawn from the delivered platform — no student data is shown."
+            steps={[
+              { label: 'Staff sign in', detail: 'Azure authentication with role-based access for staff, leaders and administrators.' },
+              { label: 'Record what happens', detail: 'Behaviour, affirmations and incidents go into one shared record instead of separate spreadsheets.' },
+              { label: 'PB4L workflows run', detail: 'Automated communication and escalation paths follow the school\u2019s framework.' },
+              { label: 'Leaders see the picture', detail: 'Pastoral leaders get immediate, audited visibility without chasing manual updates.' }
+            ]}
+          />
 
           <div class="project-columns">
             <div>
@@ -224,10 +276,10 @@ const chips = [
       </section>
 
       <section class="project-grid" id="omencore" data-category="oss">
-        <article class="project-card project-card-featured" data-project="omencore 4.3.0 hp omen victus hardware thermals fan rgb dotnet fan curve safety update linux windows gpu overclock open source flagship architecture automation cli">
+        <article class="project-card project-card-featured" data-project="omencore hp omen victus hardware thermals fan rgb dotnet fan curve safety update linux windows gpu overclock open source flagship architecture automation cli release highlights">
           <div class="project-head">
             <div class="project-identity">
-              <img src="/omencore-logo.png" alt="OmenCore logo" class="project-logo" loading="lazy" decoding="async">
+              <img src="/projects/omencore-logo.webp" alt="OmenCore logo" width="256" height="171" class="project-logo" loading="lazy" decoding="async">
               <div>
                 <p class="case-index">03 / Open Source</p>
                 <h2>OmenCore <a class="pill brand inline-pill-gap" href={omencoreRelease.url} target="_blank" rel="noopener noreferrer">{omencoreRelease.tag}</a></h2>
@@ -270,9 +322,37 @@ const chips = [
             </div>
           </div>
 
+          <OutcomeStrip
+            label="OmenCore at a glance"
+            items={[
+              { value: `${S('omencore')}★`, label: 'GitHub stars at build time' },
+              { value: '80+', label: 'Releases since December 2025' },
+              { value: omencoreRelease.tag, label: omencoreRelease.date ? `Latest release, published ${omencoreRelease.date}` : 'Latest release' }
+            ]}
+          />
+
+          <div class="proof-grid">
+            <ProofFigure
+              src="/proof/omencore-main.webp"
+              alt="OmenCore main window with the navigation rail, quick performance profiles and live CPU, GPU and system stats"
+              width={1400}
+              height={574}
+              label="Live app capture"
+              caption="OmenCore main window: quick profiles and live CPU, GPU and system stats. Screenshot from the OmenCore repository."
+            />
+            <ProofFigure
+              src="/proof/omencore-tuning.webp"
+              alt="OmenCore CPU and GPU tuning page showing AMD CPU power limits and Radeon GPU tuning"
+              width={1400}
+              height={509}
+              label="Live app capture"
+              caption="CPU/GPU tuning page: AMD CPU power limits and Radeon GPU tuning. Screenshot from the OmenCore repository."
+            />
+          </div>
+
           <div class="project-columns">
             <div>
-              <h4>v4.3.0 Highlights</h4>
+              <h4>Recent release highlights</h4>
               <ul>
                 <li>Shipped all 7 backend automation trigger types (temperature, idle, process, WiFi network, time, battery, AC power) plus a new lid-close trigger — four had been implemented but deliberately held back for undocumented reasons, two of them with real bugs fixed before promotion.</li>
                 <li>New <code>omencore-cli</code> Windows command-line tool — <code>status</code>, <code>fan</code>, <code>performance</code>, <code>keyboard</code>, <code>monitor</code>, <code>config</code>, and <code>daemon</code> — built on the same hardware layer as the GUI, no duplicated logic.</li>
@@ -304,7 +384,7 @@ const chips = [
         <article class="project-card project-card-featured" data-project="pccompanion radium pcs companion windows telemetry diagnostics maintenance tauri rust react thermal tray support sensor sidecar copilot local llm client product flagship">
           <div class="project-head">
             <div class="project-identity">
-              <img src="/radium-logo.png" alt="Radium PCs Companion logo" class="project-logo" loading="lazy" decoding="async">
+              <img src="/projects/radium-logo.webp" alt="Radium PCs Companion logo" width="96" height="96" class="project-logo" loading="lazy" decoding="async">
               <div>
                 <p class="case-index">04 / Client Product</p>
                 <h2>Radium PCs Companion <a class="pill warm inline-pill-gap" href={radiumRelease.url} target="_blank" rel="noopener noreferrer">{radiumRelease.tag}</a></h2>
@@ -327,6 +407,26 @@ const chips = [
             needs deeper package-temperature access than user-mode WMI exposes. v0.3 was a deliberate premium-feel
             and reliability pass — no changes to telemetry providers, native write paths, or the safety-gating model.
           </p>
+
+          <OutcomeStrip
+            label="Radium PCs Companion at a glance"
+            items={[
+              { value: radiumRelease.tag, label: 'Public release for Windows 10/11 x64' },
+              { value: 'Tauri 2 + Rust', label: 'Desktop stack with a React 19 interface' },
+              { value: 'Honest', label: 'Missing sensors stay missing — never a fake zero' }
+            ]}
+          />
+
+          <FlowDiagram
+            title="Telemetry that tells the truth"
+            caption="Conceptual flow drawn from the documented architecture."
+            steps={[
+              { label: 'Read hardware', detail: 'Vendor telemetry providers plus a bundled sensor sidecar for deeper package temperatures.' },
+              { label: 'Gate unsafe writes', detail: 'Fan, EC and firmware writes stay blocked until model-specific safety validation exists.' },
+              { label: 'Report state honestly', detail: 'Missing sensors show as degraded or driver-required, never as a fabricated zero.' },
+              { label: 'Show the dashboard', detail: 'A premium React interface over the Rust/Tauri 2 backend, with Quiet, Balanced, Creator and Gaming profiles.' }
+            ]}
+          />
 
           <div class="project-columns">
             <div>
@@ -367,7 +467,7 @@ const chips = [
         <article class="project-card" data-project="gridpilot timetabling school education local-first python ollama tfx sfx offline data analysis coaching">
           <div class="project-head">
             <div class="project-identity">
-              <img src="/projects/gridpilot.png" alt="GridPilot logo" class="project-logo" loading="lazy" decoding="async">
+              <img src="/projects/gridpilot.webp" alt="GridPilot logo" width="384" height="112" class="project-logo" loading="lazy" decoding="async">
               <div>
                 <h2>GridPilot <span class="pill soft inline-pill-gap">Active Development</span></h2>
                 <p class="project-kicker">A local-first co-pilot for school timetabling</p>
@@ -388,6 +488,25 @@ const chips = [
             without ever touching the source data, then export an approved change back out as a file the existing
             system can re-read.
           </p>
+
+          <OutcomeStrip
+            label="GridPilot at a glance"
+            items={[
+              { value: '256', label: 'Tests passing across import, validation and export' },
+              { value: '0 cloud APIs', label: 'Every byte stays on the local machine' },
+              { value: '.tfx / .sfx', label: 'Round-trips a re-importable file without touching source data' }
+            ]}
+          />
+
+          <ProofFigure
+            src="/proof/gridpilot-mockup.webp"
+            alt="GridPilot interface design mockup showing timetable overview metrics, a weekly timetable grid and compliance status"
+            width={1200}
+            height={800}
+            label="Design mockup"
+            caption="Interface design mockup from the GridPilot repository — a design target, not a live data capture."
+          />
+
           <div class="project-columns">
             <div>
               <h4>What It Does</h4>
@@ -413,7 +532,7 @@ const chips = [
         <article class="project-card project-card-featured" data-project="aether control winui3 dotnet hardware monitoring portrait mode rgb corsair openrgb windows optimisation fan control plugin framework wip active development">
           <div class="project-head">
             <div class="project-identity">
-              <img src="/projects/aether-control.png" alt="Aether Control logo" class="project-logo" loading="lazy" decoding="async">
+              <img src="/projects/aether-control.webp" alt="Aether Control logo" width="256" height="256" class="project-logo" loading="lazy" decoding="async">
               <div>
                 <h2>Aether Control <span class="pill soft inline-pill-gap">Active Development</span></h2>
                 <p class="project-kicker">All-in-one control suite for custom gaming PCs</p>
@@ -432,6 +551,35 @@ const chips = [
             background. Rather than re-deriving sensor behavior from scratch, the parts that needed real-hardware
             validation were ported straight from proven code in OmenCore, Portrait Stats, and Radium PCs Companion.
           </p>
+
+          <OutcomeStrip
+            label="Aether Control at a glance"
+            items={[
+              { value: 'WinUI 3', label: 'Unpackaged .NET 8 desktop app' },
+              { value: 'Direct-HID', label: 'Corsair RGB control without iCUE or OpenRGB' },
+              { value: 'Reversible', label: 'Fan control reverts to BIOS automatic on exit' }
+            ]}
+          />
+
+          <div class="proof-grid">
+            <ProofFigure
+              src="/proof/aether-overview.webp"
+              alt="Aether Control Overview page with CPU, GPU and memory gauges, sparkline history and hardware cards"
+              width={1400}
+              height={761}
+              label="Live app capture"
+              caption="Overview: system status, gauges, CPU/GPU/memory/storage/network cards and top processes."
+            />
+            <ProofFigure
+              src="/proof/aether-performance.webp"
+              alt="Aether Control Performance page showing the Optimisation Centre with gaming profile and fan control"
+              width={1400}
+              height={762}
+              label="Live app capture"
+              caption="Performance: Optimisation Centre with gaming profile, fan control and quick tasks."
+            />
+          </div>
+
           <div class="project-columns">
             <div>
               <h4>What's Shipped So Far</h4>
@@ -486,6 +634,35 @@ const chips = [
             resource use, a fast boot, and the same kernel doubling as a headless server edition. It is honest about
             where it is: early development, boots in QEMU, not yet a daily driver.
           </p>
+
+          <OutcomeStrip
+            label="Forgeframe at a glance"
+            items={[
+              { value: 'M0–M3', label: 'Milestones complete; M4 desktop slice comes next' },
+              { value: 'Ring 3', label: 'Preemptive scheduler running user-space processes' },
+              { value: 'QEMU', label: 'Boots today — not yet a daily driver or server' }
+            ]}
+          />
+
+          <div class="proof-grid">
+            <ProofFigure
+              src="/proof/forgeframe-boot.webp"
+              alt="Forgeframe boot screen captured from QEMU showing the ForgeFrame OS logo and kernel entry status lines"
+              width={1280}
+              height={800}
+              label="QEMU capture"
+              caption="Real boot capture: X86_64 / UEFI / Limine, 1280×800 framebuffer, serial COM1 online and kernel entry OK."
+            />
+            <ProofFigure
+              src="/proof/forgeframe-shell.webp"
+              alt="Forgeframe interactive shell session captured from QEMU"
+              width={1280}
+              height={800}
+              label="QEMU capture"
+              caption="Interactive shell session running from disk in QEMU."
+            />
+          </div>
+
           <div class="project-columns">
             <div>
               <h4>What Works Today</h4>
@@ -515,7 +692,7 @@ const chips = [
         <article class="project-card project-card-featured" data-project="proteus openposeidon operation flashpoint cold war crisis arma poseidon engine fork directx 12 fsr amd rdna 4 ui design system game c++ active development">
           <div class="project-head">
             <div class="project-identity">
-              <img src="/projects/proteus.png" alt="Proteus logo" class="project-logo" loading="lazy" decoding="async">
+              <img src="/projects/proteus.webp" alt="Proteus logo" width="256" height="256" class="project-logo" loading="lazy" decoding="async">
               <div>
                 <h2>Proteus <span class="pill soft inline-pill-gap">Active Development</span></h2>
                 <p class="project-kicker">A modern front end and engine for Operation Flashpoint: Cold War Crisis</p>
@@ -535,6 +712,35 @@ const chips = [
             one shared UI theme in <code>ProteusTheme</code> — with campaign select, single missions, debriefing, and
             unit info restyled to match.
           </p>
+
+          <OutcomeStrip
+            label="Proteus at a glance"
+            items={[
+              { value: 'DirectX 12', label: 'Fixed and running on AMD RDNA 4' },
+              { value: 'FSR 4.1.1', label: 'Upscaling working after a context-handle fix' },
+              { value: 'Unchanged', label: 'Gameplay and mission scripting stay as they were' }
+            ]}
+          />
+
+          <div class="proof-grid">
+            <ProofFigure
+              src="/proof/proteus-main.webp"
+              alt="Proteus main menu with a full-bleed landscape backdrop and a sidebar listing Campaign, Single Missions, Multiplayer, Mission Editor, Options and Quit"
+              width={800}
+              height={600}
+              label="In-engine capture"
+              caption="Main menu: full-bleed backdrop, six clear entries and the shared ProteusTheme."
+            />
+            <ProofFigure
+              src="/proof/proteus-campaign.webp"
+              alt="Proteus campaign selection screen restyled with the shared theme"
+              width={800}
+              height={600}
+              label="In-engine capture"
+              caption="Campaign select restyled with the same theme, captured from the OpenPoseidon repository."
+            />
+          </div>
+
           <div class="project-columns">
             <div>
               <h4>What's New In The Fork</h4>
@@ -560,7 +766,7 @@ const chips = [
         <article class="project-card" data-project="fire tv debloat launcher amazon fire tv stick cube android java apple tv style home screen ad free reversible home assistant plex tivimate xmltv">
           <div class="project-head">
             <div class="project-identity">
-              <img src="/projects/firetv-debloat.jpg" alt="Fire TV Debloat Launcher logo" class="project-logo" loading="lazy" decoding="async">
+              <img src="/projects/firetv-debloat.webp" alt="Fire TV Debloat Launcher logo" width="256" height="256" class="project-logo" loading="lazy" decoding="async">
               <div>
                 <h2>Fire TV Debloat Launcher <a class="pill warm inline-pill-gap" href={firetvRelease.url} target="_blank" rel="noopener noreferrer">{firetvRelease.tag}</a></h2>
                 <p class="project-kicker">Clean, ad-free home screen and reversible debloat for Amazon Fire TV</p>
@@ -584,6 +790,35 @@ const chips = [
             newest films and episodes on Plex. The debloat tools are fully reversible, and a Home Assistant link is
             optional.
           </p>
+
+          <OutcomeStrip
+            label="Fire TV Debloat Launcher at a glance"
+            items={[
+              { value: firetvRelease.tag, label: 'Latest release' },
+              { value: 'Fire OS 7', label: 'Tested on Fire TV Cube (3rd gen) and Stick 4K Max' },
+              { value: 'Reversible', label: 'Debloat tools can be undone; Home Assistant link is optional' }
+            ]}
+          />
+
+          <div class="proof-grid">
+            <ProofFigure
+              src="/proof/firetv-home.webp"
+              alt="Fire TV Debloat Launcher home screen with clock and weather, live TV and Plex cards, and a glass dock of apps"
+              width={1200}
+              height={675}
+              label="TV capture"
+              caption="Home screen: greeting, clock, weather, live TV guide card, Plex card and the glass app dock."
+            />
+            <ProofFigure
+              src="/proof/firetv-opening.webp"
+              alt="Fire TV Debloat Launcher opening an app from the home screen"
+              width={1200}
+              height={675}
+              label="TV capture"
+              caption="Opening a home-screen app from the remote-first launcher."
+            />
+          </div>
+
           <div class="project-columns">
             <div>
               <h4>What It Does</h4>
@@ -609,7 +844,7 @@ const chips = [
         <article class="project-card" data-project="xteve reborn xteve m3u epg plex dvr emby jellyfin iptv proxy go fork self-update">
           <div class="project-head">
             <div class="project-identity">
-              <img src="/projects/xteve-reborn.png" alt="xTeVe Reborn logo" class="project-logo" loading="lazy" decoding="async">
+              <img src="/projects/xteve-reborn.webp" alt="xTeVe Reborn logo" width="256" height="86" class="project-logo" loading="lazy" decoding="async">
               <div>
                 <h2>xTeVe Reborn</h2>
                 <p class="project-kicker">Modernised M3U/EPG proxy for Plex DVR, Emby, and Jellyfin Live TV</p>
@@ -660,7 +895,7 @@ const chips = [
         <article class="project-card" data-project="shelfsignal price monitoring barcode scanning australia flutter express postgresql alerts shopping">
           <div class="project-head">
             <div class="project-identity">
-              <img src="/projects/shelfsignal.png" alt="ShelfSignal logo" class="project-logo" loading="lazy" decoding="async">
+              <img src="/projects/shelfsignal.webp" alt="ShelfSignal logo" width="256" height="256" class="project-logo" loading="lazy" decoding="async">
               <div>
                 <h2>ShelfSignal <span class="pill soft inline-pill-gap">In Development</span></h2>
                 <p class="project-kicker">Barcode-first price monitoring for Australian households</p>
@@ -730,7 +965,7 @@ const chips = [
         <article class="project-card" data-project="rigmateau rig mate au pc builder price comparison australia compatibility checker marketplace trust scoring nextjs cloudflare workers open source">
           <div class="project-head">
             <div class="project-identity">
-              <img src="/icon.PNG" alt="RigMateAU icon" class="project-logo" loading="lazy" decoding="async">
+              <img src="/projects/icon.webp" alt="RigMateAU icon" width="240" height="297" class="project-logo" loading="lazy" decoding="async">
               <div>
                 <h2>RigMateAU</h2>
                 <p class="project-kicker">Australia-focused PC builder and price-comparison platform</p>
@@ -738,7 +973,7 @@ const chips = [
             </div>
             <div class="button-row">
               <a href="/projects/rigmateau" class="button secondary">Case Study</a>
-              <a href="https://rigmateau.matt-hurley91.workers.dev/" target="_blank" rel="noopener noreferrer" class="button primary">Visit Website</a>
+              <a href="https://theantipopau.github.io/rigmateau/" target="_blank" rel="noopener noreferrer" class="button primary">Visit Website</a>
             </div>
           </div>
           <div class="pill-row">
@@ -762,7 +997,7 @@ const chips = [
         <article class="project-card" data-project="brightbound app education literacy numeracy flutter offline child safe">
           <div class="project-head">
             <div class="project-identity">
-              <img src="/bb-logo.png" alt="BrightBound logo" class="project-logo" loading="lazy" decoding="async">
+              <img src="/projects/bb-logo.webp" alt="BrightBound logo" width="256" height="384" class="project-logo" loading="lazy" decoding="async">
               <div>
                 <h2>BrightBound Adventures</h2>
                 <p class="project-kicker">Offline-first educational game platform for children</p>
@@ -792,7 +1027,7 @@ const chips = [
         <article class="project-card" data-project="relaydesk remote desktop access rdp tauri rust axum webrtc signaling crossplatform typescript react broker passkeys">
           <div class="project-head">
             <div class="project-identity">
-              <img src="/relay_logo.png" alt="RelayDesk logo" class="project-logo" loading="lazy" decoding="async">
+              <img src="/projects/relay-logo.webp" alt="RelayDesk logo" width="256" height="208" class="project-logo" loading="lazy" decoding="async">
               <div>
                 <h2>RelayDesk <span class="pill soft inline-pill-gap">Prototype, Paused</span></h2>
                 <p class="project-kicker">Secure remote desktop and access platform</p>
@@ -819,7 +1054,7 @@ const chips = [
         <article class="project-card project-card-featured" data-project="slimarr plex usenet sabnzbd media library compression h265 av1 python fastapi react typescript radarr sonarr arr automation discovery recommendations ai">
           <div class="project-head">
             <div class="project-identity">
-              <img src="/projects/slimarr.png" alt="Slimarr logo" class="project-logo" loading="lazy" decoding="async">
+              <img src="/projects/slimarr.webp" alt="Slimarr logo" width="256" height="112" class="project-logo" loading="lazy" decoding="async">
               <div>
                 <h2>Slimarr <a class="pill warm inline-pill-gap" href={slimarrRelease.url} target="_blank" rel="noopener noreferrer">{slimarrRelease.tag}</a></h2>
                 <p class="project-kicker">Automated Plex library compression via Usenet</p>
@@ -841,6 +1076,25 @@ const chips = [
             v2.0.0.0 followed a full backend/frontend audit against the actual implementation, not the README's
             claims about it, and added a deterministic Discovery &amp; Recommendations feature on top.
           </p>
+
+          <OutcomeStrip
+            label="Slimarr at a glance"
+            items={[
+              { value: slimarrRelease.tag, label: 'Latest release' },
+              { value: 'Strictly smaller', label: 'Hard rule for every accepted replacement' },
+              { value: 'Explicit', label: 'AI can rerank sourced picks, never invent titles or trigger downloads' }
+            ]}
+          />
+
+          <ProofFigure
+            src="/proof/slimarr-dashboard.webp"
+            alt="Slimarr web dashboard showing library statistics and activity"
+            width={1400}
+            height={782}
+            label="App capture"
+            caption="Slimarr dashboard, captured from the Slimarr repository."
+          />
+
           <div class="project-columns">
             <div>
               <h4>Discovery, Kept Honest</h4>
@@ -866,7 +1120,7 @@ const chips = [
         <article class="project-card" data-project="portrait stats monitor dashboard cpu gpu ram fps rtss librehardwaremonitor tray dotnet csharp secondary display">
           <div class="project-head">
             <div class="project-identity">
-              <img src="/projects/portrait-stats.png" alt="Portrait Stats logo" class="project-logo" loading="lazy" decoding="async">
+              <img src="/projects/portrait-stats.webp" alt="Portrait Stats logo" width="256" height="256" class="project-logo" loading="lazy" decoding="async">
               <div>
                 <h2>Portrait Stats <a class="pill warm inline-pill-gap" href={portraitRelease.url} target="_blank" rel="noopener noreferrer">{portraitRelease.tag}</a></h2>
                 <p class="project-kicker">A system monitor dashboard, purpose-built for a portrait secondary monitor</p>

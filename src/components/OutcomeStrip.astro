@@ -1,0 +1,22 @@
+---
+interface Item {
+  value: string;
+  label: string;
+}
+
+interface Props {
+  items: Item[];
+  label?: string;
+}
+
+const { items, label = 'At a glance' } = Astro.props;
+---
+
+<div class="outcome-strip" role="list" aria-label={label}>
+  {items.map((item) => (
+    <div class="outcome-item" role="listitem">
+      <span class="outcome-value">{item.value}</span>
+      <span class="outcome-label">{item.label}</span>
+    </div>
+  ))}
+</div>

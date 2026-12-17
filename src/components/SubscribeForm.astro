@@ -1,0 +1,54 @@
+---
+interface Props {
+  heading?: string;
+}
+
+const { heading = 'Get new posts by email.' } = Astro.props;
+const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? '';
+---
+
+<section class="surface subscribe-card reveal" aria-labelledby="subscribe-title">
+  <div class="subscribe-copy">
+    <p class="eyebrow">Email updates</p>
+    <h2 id="subscribe-title">{heading}</h2>
+    <p class="muted mb-0">
+      Occasional essays on education software, privacy, and practical delivery. No spam. Double opt-in:
+      you confirm by email before any post is sent. Unsubscribe at any time.
+    </p>
+  </div>
+  <form
+    class="subscribe-form"
+    data-form="subscribe"
+    data-api="/api/subscribe"
+    action="/api/subscribe"
+    method="post"
+  >
+    <label class="field-label" for="subscribe-email">Email address</label>
+    <div class="subscribe-row">
+      <input
+        id="subscribe-email"
+        class="filter-input"
+        type="email"
+        name="email"
+        autocomplete="email"
+        inputmode="email"
+        placeholder="you@example.com"
+        maxlength="254"
+        required
+      />
+      <button class="button primary" type="submit" data-submit-label="Subscribe">Subscribe</button>
+    </div>
+    <div class="hp-field" aria-hidden="true">
+      <label for="subscribe-company">Company website</label>
+      <input id="subscribe-company" type="text" name="company_website" tabindex="-1" autocomplete="off" />
+    </div>
+    {turnstileSiteKey && (
+      <div class="turnstile-slot" data-turnstile data-sitekey={turnstileSiteKey} data-action="subscribe"></div>
+    )}
+    <p class="form-status" role="status" aria-live="polite" data-status></p>
+    <p class="form-note mb-0">
+      Prefer a reader? Use the <a href="/rss.xml">RSS feed</a>. Email addresses are stored by Buttondown
+      only for these posts.
+    </p>
+  </form>
+</section>

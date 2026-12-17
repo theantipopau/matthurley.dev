@@ -5,6 +5,20 @@
 const prefersReducedMotion = () =>
   window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+// Conversion events go to Plausible when it is loaded. Analytics must never
+// break navigation or forms, so every call is wrapped.
+function mhTrack(name, props) {
+  try {
+    if (typeof window.plausible === 'function') {
+      const hasProps = props && Object.keys(props).length > 0;
+      window.plausible(name, hasProps ? { props } : undefined);
+    }
+  } catch (error) {
+    /* ignore analytics errors */
+  }
+}
+window.mhTrack = mhTrack;
+
 function initPage() {
   // Each init is isolated: one failure (an unexpected DOM shape, a blocked
   // storage API) must never take down the rest — especially the nav and
@@ -18,7 +32,8 @@ function initPage() {
     initCountUps,
     initSpotlights,
     initTilt,
-    initSplitHeadlines
+    initSplitHeadlines,
+    initConversionTracking
   ];
   for (const init of inits) {
     try {
@@ -397,6 +412,59 @@ function initSplitHeadlines() {
   });
 }
 
+/* ---------- Conversion tracking (delegated once per document) ---------- */
+
+let conversionTrackingBound = false;
+
+function initConversionTracking() {
+  if (conversionTrackingBound) return;
+  conversionTrackingBound = true;
+
+  document.addEventListener(
+    'click',
+    (event) => {
+      const target = event.target;
+      const link = target instanceof Element ? target.closest('a[href]') : null;
+      if (!link) return;
+
+      const href = link.getAttribute('href') || '';
+      const page = window.location.pathname;
+
+      if (href === '/rss.xml' || href.endsWith('/rss.xml')) {
+        mhTrack('RSS click', { page });
+        return;
+      }
+      if (href.startsWith('mailto:')) {
+        mhTrack('Email click', { page });
+        return;
+      }
+      if (/\.pdf($|[?#])/i.test(href)) {
+        mhTrack('Capability PDF download', { page });
+        return;
+      }
+      if (href === '/contact' || href.startsWith('/contact#')) {
+        const place = link.closest('header') ? 'header' : link.closest('footer') ? 'footer' : 'body';
+        mhTrack('Contact CTA', { page, place });
+        return;
+      }
+
+      const project = link.closest('.project-card, .spotlight-project, .repo-card');
+      if (project && /^https?:\/\//i.test(href)) {
+        let host = '';
+        try {
+          host = new URL(href, window.location.href).hostname.replace(/^www\./, '');
+        } catch (error) {
+          host = 'external';
+        }
+        const heading = project.querySelector('h2, h3');
+        const name = heading ? heading.textContent.trim().replace(/\s+/g, ' ').slice(0, 48) : 'project';
+        mhTrack('Project link', { page, project: name, host });
+      }
+    },
+    true
+  );
+}
+
 /* ---------- Global scroll listeners (attached once) ---------- */
 
 (function setupScrollListeners() {
@@ -435,6 +503,10 @@ root.classList.add('js');
 
 function applyTheme(theme) {
   root.setAttribute('data-theme', theme);
+  const toggle = document.getElementById('theme-toggle');
+  if (toggle) {
+    toggle.setAttribute('aria-label', theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme');
+  }
 }
 
 const storedTheme = localStorage.getItem('theme');
@@ -457,18 +529,28 @@ document.addEventListener('astro:before-swap', (event) => {
 document.addEventListener('keydown', (event) => {
   if (event.key.toLowerCase() !== 't' || event.metaKey || event.ctrlKey || event.altKey) return;
   const activeElement = document.activeElement;
-  if (activeElement && (activeElement.tagName === 'INPUT' || activeElement.tagName === 'TEXTAREA')) return;
+  if (activeElement && (activeElement.tagName === 'INPUT' || activeElement.tagName === 'TEXTAREA' || activeElement.tagName === 'SELECT')) return;
+  if (event.target && event.target.isContentEditable) return;
   const nextTheme = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-  localStorage.setItem('theme', nextTheme);
+  try {
+    localStorage.setItem('theme', nextTheme);
+  } catch (error) {
+    /* storage unavailable — still switch for this page */
+  }
   applyTheme(nextTheme);
 });
 
-// Service worker
+// Service worker — built fresh on every deploy, so never serve a cached copy.
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('/sw.js').catch(() => {});
+    navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' }).catch(() => {});
   });
 }
+
+// Re-apply the theme label after a view-transition navigation swaps the header.
+document.addEventListener('astro:after-swap', () => {
+  applyTheme(root.getAttribute('data-theme') || 'dark');
+});
 
 // Run on initial page load and every view transition
 document.addEventListener('astro:page-load', initPage);

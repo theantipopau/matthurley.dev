@@ -5,14 +5,22 @@
   "scripts": {
     "dev": "astro dev",
     "start": "astro dev",
-    "build": "astro build",
+    "build": "node scripts/generate-og.mjs && node scripts/generate-capability-pdf.mjs && astro build",
     "preview": "astro preview",
-    "deploy": "astro build && wrangler pages deploy dist --project-name matthurley-web --branch main"
+    "og": "node scripts/generate-og.mjs",
+    "pdf": "node scripts/generate-capability-pdf.mjs",
+    "check:links": "node scripts/check-links.mjs",
+    "check:budget": "node scripts/check-budget.mjs",
+    "check:site": "node scripts/check-site.mjs",
+    "deploy": "npm run build && npx --yes wrangler@4 pages deploy dist --project-name matthurley-web --branch main"
   },
   "dependencies": {
     "astro": "^4.15.0"
   },
   "devDependencies": {
-    "@astrojs/cloudflare": "^11.0.0"
+    "@astrojs/cloudflare": "^11.0.0",
+    "@resvg/resvg-js": "^2.6.2",
+    "fontkit": "^3.1.1",
+    "pdfkit": "^0.21.0"
   }
 }

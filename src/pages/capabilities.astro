@@ -1,0 +1,132 @@
+---
+import Layout from '../layouts/Layout.astro';
+import capability from '../data/capability.json';
+
+const capabilityJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'ProfilePage',
+  name: 'Capability statement — Matt Hurley',
+  url: 'https://matthurley.dev/capabilities/',
+  mainEntity: {
+    '@type': 'Person',
+    name: capability.name,
+    email: `mailto:${capability.email}`,
+    url: 'https://matthurley.dev/about',
+    jobTitle: 'Software developer and school leader',
+    address: {
+      '@type': 'PostalAddress',
+      addressRegion: 'QLD',
+      addressCountry: 'AU'
+    },
+    knowsAbout: [
+      'Product engineering',
+      'Privacy-first architecture',
+      'Education software',
+      'Hardware-adjacent desktop software',
+      'Systems reliability'
+    ]
+  }
+};
+---
+
+<Layout
+  title="Capability statement | matthurley.dev"
+  description="One-page capability statement for schools, hardware makers and operations teams: services, selected work, proof and contact details."
+  jsonLd={capabilityJsonLd}
+  ogImage="/og/capabilities.png"
+>
+  <div class="container page-shell capability-page">
+    <section class="page-hero reveal">
+      <p class="eyebrow">Capability statement</p>
+      <h1>Practical, privacy-first software for teams that have to rely on it.</h1>
+      <p class="lead">{capability.summary}</p>
+      <div class="button-row capability-actions">
+        <a href="/downloads/matthurley-capabilities.pdf" class="button primary" download>Download PDF (1 page, A4)</a>
+        <a href="/contact" class="button secondary">Start a project</a>
+      </div>
+      <p class="muted mb-0">
+        The PDF is a single A4 page for a principal, business manager or procurement contact. Email
+        <a href="mailto:matt@matthurley.dev">matt@matthurley.dev</a> if you need a signed copy or a version
+        tailored to your project.
+      </p>
+    </section>
+
+    <section class="section reveal">
+      <div class="section-head">
+        <p class="eyebrow">What I do</p>
+        <h2>Four ways I earn a place in your stack</h2>
+      </div>
+      <div class="feature-grid">
+        {capability.services.map((service, index) => (
+          <div class="feature-card">
+            <span class="feature-icon">{String(index + 1).padStart(2, '0')}</span>
+            <h3>{service.title}</h3>
+            <p>{service.text}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section class="section reveal">
+      <div class="section-head">
+        <p class="eyebrow">Selected work</p>
+        <h2>Systems delivered under real constraints</h2>
+        <p class="lead">A school platform trusted with student wellbeing data, an open-source hardware tool with an active community, and a client product built to tell the truth about what it measures.</p>
+      </div>
+      <div class="capability-work">
+        {capability.work.map((item) => (
+          <article class="metric-card capability-work-card">
+            <p class="case-index">{item.kind}</p>
+            <h3>{item.name}</h3>
+            <p class="metric-label">{item.text}</p>
+          </article>
+        ))}
+      </div>
+      <div class="button-row">
+        <a href="/projects" class="button secondary">Read the full case studies</a>
+      </div>
+    </section>
+
+    <section class="section reveal">
+      <div class="section-head">
+        <p class="eyebrow">How I work</p>
+        <h2>Three principles, every engagement</h2>
+      </div>
+      <div class="process-grid">
+        {capability.process.map((step, index) => (
+          <div class="process-step">
+            <p class="process-number">{String(index + 1).padStart(2, '0')}</p>
+            <h3>{step.title}</h3>
+            <p>{step.text}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section class="section reveal">
+      <div class="section-head">
+        <p class="eyebrow">At a glance</p>
+        <h2>Proof, not adjectives</h2>
+      </div>
+      <div class="metric-grid capability-metrics">
+        {capability.proof.map((item) => (
+          <div class="metric-card">
+            <p class="metric-value">{item.value}</p>
+            <p class="metric-label">{item.label}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section class="support-banner reveal">
+      <p class="eyebrow">Next step</p>
+      <h2 class="mb-3">Have a system that needs to hold up under real conditions?</h2>
+      <p class="muted">{capability.cta}</p>
+      <div class="button-row mt-3 capability-actions">
+        <a href="/contact" class="button primary">Start a project</a>
+        <a href="/downloads/matthurley-capabilities.pdf" class="button secondary" download>Download PDF</a>
+        <a href="mailto:matt@matthurley.dev" class="button ghost">matt@matthurley.dev</a>
+      </div>
+    </section>
+  </div>
+</Layout>
