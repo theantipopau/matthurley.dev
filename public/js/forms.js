@@ -1,6 +1,6 @@
-// Contact and email-subscribe forms, plus the shared Cloudflare Turnstile
-// widget loader. Runs on the pages that include it and re-runs after every
-// Astro view-transition navigation.
+// Contact form, plus the shared Cloudflare Turnstile widget loader. Runs on
+// the pages that include it and re-runs after every Astro view-transition
+// navigation.
 
 (function () {
   let turnstilePromise = null;
@@ -70,10 +70,6 @@
     status.classList.toggle('is-visible', Boolean(message));
   }
 
-  function track(name, props) {
-    if (typeof window.mhTrack === 'function') window.mhTrack(name, props);
-  }
-
   async function handleSubmit(event) {
     const form = event.currentTarget;
     event.preventDefault();
@@ -81,12 +77,8 @@
 
     const submit = form.querySelector('button[type="submit"]');
     const originalLabel = submit ? submit.textContent : '';
-    const kind = form.dataset.form || 'form';
     const successMessage =
-      form.dataset.success ||
-      (kind === 'subscribe'
-        ? 'Almost done — check your inbox for a confirmation email.'
-        : 'Thanks — your message has been sent. I will reply personally.');
+      form.dataset.success || 'Thanks — your message has been sent. I will reply personally.';
 
     form.dataset.busy = 'true';
     if (submit) {
@@ -94,8 +86,6 @@
       submit.textContent = 'Sending…';
     }
     setStatus(form, '', '');
-
-    track(kind === 'subscribe' ? 'Subscribe submit' : 'Contact form submit', { page: window.location.pathname });
 
     const data = Object.fromEntries(new FormData(form).entries());
     data.turnstileToken = getTurnstileToken(form);
@@ -118,14 +108,12 @@
         form.reset();
         resetTurnstile(form);
         setStatus(form, successMessage, 'success');
-        track(kind === 'subscribe' ? 'Subscribe success' : 'Contact form success', { page: window.location.pathname });
       } else {
         const message =
           (payload && payload.error) ||
           'The form could not be sent right now. Please email matt@matthurley.dev directly.';
         setStatus(form, message, 'error');
         resetTurnstile(form);
-        if (response.status === 400) track(kind === 'subscribe' ? 'Subscribe error' : 'Contact form error', { reason: 'validation' });
       }
     } catch (error) {
       setStatus(form, 'Network error. Please check your connection, or email matt@matthurley.dev directly.', 'error');

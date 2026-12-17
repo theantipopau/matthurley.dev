@@ -1,7 +1,5 @@
 ---
 import Layout from '../../layouts/Layout.astro';
-import SubscribeForm from '../../components/SubscribeForm.astro';
-import { jsAsset } from '../../data/build';
 import { posts, addHeadingIds, getRelatedPosts, tagSlug } from '../../data/writing';
 
 export function getStaticPaths() {
@@ -83,8 +81,6 @@ const postJsonLd = {
       <div class="article-body" set:html={bodyHtml} />
     </article>
 
-    <SubscribeForm />
-
     {(newer || older) && (
       <nav class="post-nav reveal" aria-label="More writing">
         {newer ? (
@@ -124,6 +120,4 @@ const postJsonLd = {
       </section>
     )}
   </div>
-
-  <script defer src={jsAsset('forms.js')}></script>
 </Layout>

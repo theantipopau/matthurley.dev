@@ -1,6 +1,5 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import SubscribeForm from '../components/SubscribeForm.astro';
 import { jsAsset } from '../data/build';
 import { posts, getTags, tagSlug } from '../data/writing';
 
@@ -64,8 +63,6 @@ const writingJsonLd = {
 
     <div id="writing-filter-empty" class="no-results">No articles matched your search. Try vibe coding, ai, game dev, education, privacy, market gaps, open source, or maintenance.</div>
 
-    <SubscribeForm />
-
     <section class="surface reveal">
       <h2>More Topics In Progress</h2>
       <div class="topic-grid">
@@ -100,5 +97,4 @@ const writingJsonLd = {
   </div>
 
   <script defer src={jsAsset('writing.js')}></script>
-  <script defer src={jsAsset('forms.js')}></script>
 </Layout>

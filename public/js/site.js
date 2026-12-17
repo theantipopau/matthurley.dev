@@ -5,20 +5,6 @@
 const prefersReducedMotion = () =>
   window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-// Conversion events go to Plausible when it is loaded. Analytics must never
-// break navigation or forms, so every call is wrapped.
-function mhTrack(name, props) {
-  try {
-    if (typeof window.plausible === 'function') {
-      const hasProps = props && Object.keys(props).length > 0;
-      window.plausible(name, hasProps ? { props } : undefined);
-    }
-  } catch (error) {
-    /* ignore analytics errors */
-  }
-}
-window.mhTrack = mhTrack;
-
 function initPage() {
   // Each init is isolated: one failure (an unexpected DOM shape, a blocked
   // storage API) must never take down the rest — especially the nav and
@@ -32,8 +18,7 @@ function initPage() {
     initCountUps,
     initSpotlights,
     initTilt,
-    initSplitHeadlines,
-    initConversionTracking
+    initSplitHeadlines
   ];
   for (const init of inits) {
     try {
@@ -410,59 +395,6 @@ function initSplitHeadlines() {
     window.requestAnimationFrame(() => window.requestAnimationFrame(reveal));
     window.setTimeout(reveal, 400);
   });
-}
-
-/* ---------- Conversion tracking (delegated once per document) ---------- */
-
-let conversionTrackingBound = false;
-
-function initConversionTracking() {
-  if (conversionTrackingBound) return;
-  conversionTrackingBound = true;
-
-  document.addEventListener(
-    'click',
-    (event) => {
-      const target = event.target;
-      const link = target instanceof Element ? target.closest('a[href]') : null;
-      if (!link) return;
-
-      const href = link.getAttribute('href') || '';
-      const page = window.location.pathname;
-
-      if (href === '/rss.xml' || href.endsWith('/rss.xml')) {
-        mhTrack('RSS click', { page });
-        return;
-      }
-      if (href.startsWith('mailto:')) {
-        mhTrack('Email click', { page });
-        return;
-      }
-      if (/\.pdf($|[?#])/i.test(href)) {
-        mhTrack('Capability PDF download', { page });
-        return;
-      }
-      if (href === '/contact' || href.startsWith('/contact#')) {
-        const place = link.closest('header') ? 'header' : link.closest('footer') ? 'footer' : 'body';
-        mhTrack('Contact CTA', { page, place });
-        return;
-      }
-
-      const project = link.closest('.project-card, .spotlight-project, .repo-card');
-      if (project && /^https?:\/\//i.test(href)) {
-        let host = '';
-        try {
-          host = new URL(href, window.location.href).hostname.replace(/^www\./, '');
-        } catch (error) {
-          host = 'external';
-        }
-        const heading = project.querySelector('h2, h3');
-        const name = heading ? heading.textContent.trim().replace(/\s+/g, ' ').slice(0, 48) : 'project';
-        mhTrack('Project link', { page, project: name, host });
-      }
-    },
-    true
-  );
 }
 
 /* ---------- Global scroll listeners (attached once) ---------- */

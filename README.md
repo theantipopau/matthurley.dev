@@ -9,8 +9,7 @@ Professional portfolio for Matt Hurley: practical, privacy-first software for ed
 - **Framework:** Astro 4 (static output)
 - **Hosting:** Cloudflare Pages (static assets + Pages Functions under `/api/*`)
 - **Styling:** plain CSS with dark/light themes, self-hosted fonts, reduced-motion support
-- **Forms:** Cloudflare Turnstile + Cloudflare Email Sending (contact), Buttondown (email subscriptions)
-- **Analytics:** Plausible (page views + custom conversion events)
+- **Forms:** Cloudflare Turnstile + Cloudflare Email Sending (contact)
 - **Build-time assets:** share images with `@resvg/resvg-js`, one-page PDF with `pdfkit`
 
 ## Local development
@@ -29,7 +28,7 @@ npm run build
 npx --yes wrangler@4 pages dev dist --port 8788 --ip 127.0.0.1
 ```
 
-With no secrets configured, `POST /api/contact` and `POST /api/subscribe` return `503` with a `not_configured` message, and the forms show the direct-email fallback.
+With no secrets configured, `POST /api/contact` returns `503` with a `not_configured` message, and the form shows the direct-email fallback.
 
 ## Scripts
 
@@ -49,7 +48,7 @@ Useful flags: `node scripts/check-links.mjs --internal-only` (skip HTTP checks) 
 
 ```text
 src/
-  components/        Logo, ProofFigure, OutcomeStrip, FlowDiagram, SubscribeForm
+  components/        Logo, ProofFigure, OutcomeStrip, FlowDiagram
   data/
     github.ts        GitHub repos + releases fetched at build time (with snapshots)
     writing.ts       Tag helpers, related posts, heading ids + table of contents
@@ -73,7 +72,6 @@ public/
   _headers           CSP, security headers, cache rules
 functions/
   api/contact.js     POST /api/contact — Turnstile + contact-mail Worker
-  api/subscribe.js   POST /api/subscribe — Buttondown
   _lib/http.js       Shared validation, JSON, Turnstile helpers
 workers/
   contact-mail/      Worker that sends contact form email via Cloudflare Email Sending
@@ -127,28 +125,6 @@ Setup and Worker deploy:
    ```
 3. Put `https://matthurley-contact-mail.matt-hurley91.workers.dev/` in `MAIL_WORKER_URL` and the same secret value in `MAIL_WORKER_SECRET` (Cloudflare Pages env, Production and Preview).
 4. Rebuild or redeploy.
-
-### Email subscriptions (`/api/subscribe`)
-
-| Name | Where | Required | Purpose |
-| --- | --- | --- | --- |
-| `BUTTONDOWN_API_KEY` | Cloudflare Pages env | Yes | Adds subscribers through the Buttondown API (`tags: ["website"]`) |
-| `TURNSTILE_SECRET_KEY` | Cloudflare Pages env | Optional | When set, subscription requests also verify Turnstile (`action=subscribe`) |
-
-Enable double opt-in and unsubscribe links in the Buttondown dashboard. Turnstile tokens are single-use, so the contact and subscribe widgets each have their own slot. If `BUTTONDOWN_API_KEY` is missing, the endpoint returns `503` and the form points readers to the RSS feed and direct email.
-
-### Conversion tracking (Plausible)
-
-Custom events are sent with `window.plausible(name, { props })` through `mhTrack()` in `public/js/site.js`. Add these as custom event goals in Plausible:
-
-- `Contact CTA` (`place`: header / body / footer)
-- `Contact form submit`, `Contact form success`, `Contact form error`
-- `Subscribe submit`, `Subscribe success`, `Subscribe error`
-- `Project link` (`project`, `host`)
-- `RSS click`
-- `Email click`
-- `Email copy`
-- `Capability PDF download`
 
 ## Automated deploys and monitoring
 

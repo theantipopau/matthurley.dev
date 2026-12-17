@@ -12,9 +12,6 @@ function initCopyEmail() {
       setTimeout(() => {
         copyEmailButton.textContent = originalText;
       }, 1400);
-      if (typeof window.mhTrack === 'function') {
-        window.mhTrack('Email copy', { page: window.location.pathname });
-      }
     } catch {
       copyEmailButton.textContent = email;
     }
