@@ -282,7 +282,7 @@ main a:not(.button):not(.nav-cta):not([class*='card']):not([class*='chip']):not(
 
 a:hover { color: var(--brand-strong); }
 
-img { max-width: 100%; display: block; }
+img { max-width: 100%; height: auto; display: block; }
 
 code, .mono { font-family: var(--font-mono); }
 
