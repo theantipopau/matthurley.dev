@@ -1391,9 +1391,20 @@ a.pill:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
 .project-columns h4 { margin-bottom: var(--space-2); font-size: 0.98rem; }
 .project-columns p, .project-columns ul { margin-bottom: 0; }
 
-.rigmate-logo { border-radius: var(--radius-md); border: 1px solid var(--line); background: var(--surface-strong); padding: 0.35rem; margin-bottom: var(--space-3); }
-.rigmate-logo-icon { width: min(180px, 60%); }
-.rigmate-logo-header { width: min(300px, 100%); }
+.rigmate-stage {
+  display: grid;
+  place-items: center;
+  min-height: 13.5rem;
+  margin-bottom: var(--space-3);
+  padding: var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface-strong);
+}
+
+.rigmate-logo { display: block; width: 100%; max-width: 100%; height: auto; }
+.rigmate-logo-icon { width: min(140px, 60%); }
+.rigmate-logo-header { width: min(320px, 100%); }
 
 .quote-box, .note { border-radius: var(--radius-md); padding: var(--space-4); border: 1px solid var(--line); background: var(--surface-strong); position: relative; overflow: hidden; }
 
@@ -1593,19 +1604,24 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 
 .repo-card > * { position: relative; z-index: 1; }
 
+.repo-card > * { min-width: 0; }
+
 .repo-card-head {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-2);
 }
 
 .repo-card h3 {
+  min-width: 0;
   font-family: var(--font-mono);
   font-size: 1rem;
   font-weight: 700;
   letter-spacing: -0.01em;
   margin: 0;
+  overflow-wrap: anywhere;
   transition: color var(--dur-fast) var(--ease-standard);
 }
 
