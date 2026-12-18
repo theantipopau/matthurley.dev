@@ -1,6 +1,7 @@
 // Headless-Chrome layout regression check on the built site in dist/.
 //
-// Loads key pages at desktop, tablet and phone sizes in light and dark themes,
+// Loads key pages at desktop, tablet, phone and small phone (320px) sizes in
+// light and dark themes,
 // then checks:
 //   - the chosen theme is applied (data-theme)
 //   - no page or visible element overflows the viewport sideways
@@ -8,7 +9,7 @@
 //     (images cropped on purpose with object-fit: cover/contain are skipped)
 //   - the proof lightbox opens from a proof figure, shows the image with its
 //     caption inside the viewport, and closes back to the trigger with focus
-//   - the open menu (tablet and phone, from the toggle) fits the viewport with
+//   - the open menu (tablet and phone sizes, from the toggle) fits the viewport with
 //     all its links and closes cleanly; on desktop the always-on nav bar is
 //     checked instead
 //   - the projects filter chips fit the viewport without overlap, and each
@@ -34,7 +35,8 @@ const dist = path.join(root, 'dist');
 const VIEWPORTS = [
   { name: 'desktop', width: 1366, height: 900, mobile: false },
   { name: 'tablet', width: 768, height: 1024, mobile: false },
-  { name: 'phone', width: 390, height: 844, mobile: true }
+  { name: 'phone', width: 390, height: 844, mobile: true },
+  { name: 'small', width: 320, height: 568, mobile: true }
 ];
 const THEMES = ['light', 'dark'];
 const PAGES = [
