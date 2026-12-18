@@ -8,6 +8,11 @@
 //     (images cropped on purpose with object-fit: cover/contain are skipped)
 //   - the proof lightbox opens from a proof figure, shows the image with its
 //     caption inside the viewport, and closes back to the trigger with focus
+//   - the open menu (tablet and phone, from the toggle) fits the viewport with
+//     all its links and closes cleanly; on desktop the always-on nav bar is
+//     checked instead
+//   - the projects filter chips fit the viewport without overlap, and each
+//     chip filters to the matching sections without sideways overflow
 //
 // Run: npm run check:layout
 // Needs Chrome, Chromium or Edge. Override the browser with CHROME_PATH.
@@ -43,6 +48,9 @@ const PAGES = [
   '/contact/',
   '/now/'
 ];
+// The header (and its menu) is shared by every page, so the open menu is
+// checked once per size and theme on the home page.
+const MENU_PAGE = '/';
 const IMAGE_TOLERANCE = 0.02; // 2% relative gap allowed between natural and shown ratio
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -346,10 +354,9 @@ async function browserScrollAndLoad() {
   return { height: document.documentElement.scrollHeight, images: document.images.length };
 }
 
-function browserAudit(tolerance) {
+function browserOverflow() {
   const doc = document.documentElement;
   const vw = doc.clientWidth;
-  const vh = window.innerHeight;
 
   const describe = (el) => {
     let text = el.tagName.toLowerCase();
@@ -398,7 +405,15 @@ function browserAudit(tolerance) {
     if (overflow.elements.length >= 6) break;
   }
 
-  // 2. Images: visible images must load and keep their natural aspect ratio
+  return overflow;
+}
+
+function browserPageAudit(tolerance) {
+  const doc = document.documentElement;
+  const vw = doc.clientWidth;
+  const vh = window.innerHeight;
+
+  // Images: visible images must load and keep their natural aspect ratio
   // unless object-fit crops them on purpose (cover / contain / scale-down).
   const images = { checked: 0, issues: [] };
   for (const img of document.images) {
@@ -431,12 +446,187 @@ function browserAudit(tolerance) {
   return {
     theme: doc.getAttribute('data-theme'),
     viewport: { width: vw, height: vh },
-    overflow,
     images,
     lightbox: {
       figures: document.querySelectorAll('.proof-figure img').length,
       triggers: document.querySelectorAll('.proof-zoom').length
     }
+  };
+}
+
+// Open the tablet/phone menu from its toggle, or report the always-on desktop bar.
+async function browserOpenMenu() {
+  const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+  const toggle = document.getElementById('nav-toggle');
+  const nav = document.getElementById('primary-nav');
+  if (!toggle || !nav) return { mode: 'missing' };
+  const toggleStyle = getComputedStyle(toggle);
+  const toggleRect = toggle.getBoundingClientRect();
+  const toggleVisible =
+    toggleStyle.display !== 'none' && toggleStyle.visibility !== 'hidden' && toggleRect.width > 0 && toggleRect.height > 0;
+  if (!toggleVisible) {
+    // Wide layout: the navigation bar is always shown and there is no toggle.
+    const navStyle = getComputedStyle(nav);
+    const links = Array.from(nav.querySelectorAll('a'));
+    return {
+      mode: 'bar',
+      visible: navStyle.display !== 'none' && navStyle.visibility !== 'hidden' && Number(navStyle.opacity) > 0,
+      links: links.length,
+      linksVisible:
+        links.length > 0 &&
+        links.every((a) => {
+          const s = getComputedStyle(a);
+          const r = a.getBoundingClientRect();
+          return s.display !== 'none' && s.visibility !== 'hidden' && Number(s.opacity) > 0 && r.width > 0 && r.height > 0;
+        })
+    };
+  }
+  toggle.click();
+  const settled = () => {
+    if (!document.body.classList.contains('nav-open')) return false;
+    const s = getComputedStyle(nav);
+    if (s.display === 'none' || s.visibility !== 'visible' || Number(s.opacity) < 0.99) return false;
+    return Array.from(nav.querySelectorAll('a')).every((a) => {
+      const as = getComputedStyle(a);
+      return as.display !== 'none' && as.visibility !== 'hidden' && Number(as.opacity) > 0.99;
+    });
+  };
+  const deadline = performance.now() + 2500;
+  while (performance.now() < deadline && !settled()) await sleep(40);
+  await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+  return { mode: 'toggle', opened: document.body.classList.contains('nav-open') };
+}
+
+function browserMenuState() {
+  const rect = (el) => {
+    if (!el) return null;
+    const r = el.getBoundingClientRect();
+    return { left: r.left, top: r.top, right: r.right, bottom: r.bottom, width: r.width, height: r.height };
+  };
+  const toggle = document.getElementById('nav-toggle');
+  const nav = document.getElementById('primary-nav');
+  const navStyle = getComputedStyle(nav);
+  const links = Array.from(nav.querySelectorAll('a')).map((a) => {
+    const s = getComputedStyle(a);
+    return {
+      text: a.textContent.trim(),
+      rect: rect(a),
+      display: s.display,
+      visibility: s.visibility,
+      opacity: s.opacity
+    };
+  });
+  return {
+    viewport: { width: document.documentElement.clientWidth, height: window.innerHeight },
+    bodyOpen: document.body.classList.contains('nav-open'),
+    bodyLocked: document.body.classList.contains('nav-locked'),
+    expanded: toggle.getAttribute('aria-expanded'),
+    label: toggle.getAttribute('aria-label'),
+    toggleRect: rect(toggle),
+    nav: { rect: rect(nav), display: navStyle.display, visibility: navStyle.visibility, opacity: navStyle.opacity },
+    links
+  };
+}
+
+async function browserCloseMenu() {
+  const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+  const toggle = document.getElementById('nav-toggle');
+  const nav = document.getElementById('primary-nav');
+  const isHidden = () => {
+    const s = getComputedStyle(nav);
+    return s.display === 'none' || s.visibility === 'hidden' || Number(s.opacity) < 0.01;
+  };
+  if (document.body.classList.contains('nav-open')) {
+    toggle.click();
+    const deadline = performance.now() + 2000;
+    while (performance.now() < deadline) {
+      if (!document.body.classList.contains('nav-open') && !document.body.classList.contains('nav-locked') && isHidden()) break;
+      await sleep(40);
+    }
+  }
+  return {
+    open: document.body.classList.contains('nav-open'),
+    locked: document.body.classList.contains('nav-locked'),
+    expanded: toggle.getAttribute('aria-expanded'),
+    label: toggle.getAttribute('aria-label'),
+    hidden: isHidden()
+  };
+}
+
+function browserChipList() {
+  const rect = (el) => {
+    if (!el) return null;
+    const r = el.getBoundingClientRect();
+    return { left: r.left, top: r.top, right: r.right, bottom: r.bottom, width: r.width, height: r.height };
+  };
+  const chips = Array.from(document.querySelectorAll('.chip[data-chip]'));
+  return {
+    viewport: { width: document.documentElement.clientWidth },
+    row: rect(document.querySelector('.chip-row')),
+    input: rect(document.getElementById('project-filter')),
+    clear: rect(document.getElementById('clear-project-filter')),
+    chips: chips.map((chip) => {
+      const s = getComputedStyle(chip);
+      return {
+        key: chip.getAttribute('data-chip'),
+        label: chip.textContent.trim(),
+        pressed: chip.getAttribute('aria-pressed'),
+        rect: rect(chip),
+        visible: s.display !== 'none' && s.visibility !== 'hidden' && Number(s.opacity) > 0
+      };
+    })
+  };
+}
+
+// Press a projects filter chip, then report chip layout, selection state and the
+// sections and spotlight cards that remain visible.
+async function browserClickChip(key) {
+  const chips = Array.from(document.querySelectorAll('.chip[data-chip]'));
+  const target = chips.find((chip) => chip.getAttribute('data-chip') === key);
+  if (!target) return { error: `chip "${key}" not found` };
+  target.click();
+  await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+  const rect = (el) => {
+    if (!el) return null;
+    const r = el.getBoundingClientRect();
+    return { left: r.left, top: r.top, right: r.right, bottom: r.bottom, width: r.width, height: r.height };
+  };
+  const sections = Array.from(document.querySelectorAll('.project-grid')).map((section) => ({
+    id: section.id || '(unnamed)',
+    categories: (section.getAttribute('data-category') || '').split(/\s+/).filter(Boolean),
+    visible: section.getClientRects().length > 0,
+    parentVisible: (() => {
+      const group = section.closest('.section');
+      return group ? group.getClientRects().length > 0 : true;
+    })()
+  }));
+  const spotlights = Array.from(document.querySelectorAll('.spotlight-project')).map((item) => ({
+    name: ((item.querySelector('h3') || item).textContent || '').trim(),
+    categories: (item.getAttribute('data-category') || '').split(/\s+/).filter(Boolean),
+    visible: item.getClientRects().length > 0
+  }));
+  const alsoShipped = document.getElementById('also-shipped');
+  const empty = document.getElementById('project-filter-empty');
+  return {
+    viewport: { width: document.documentElement.clientWidth },
+    row: rect(document.querySelector('.chip-row')),
+    input: rect(document.getElementById('project-filter')),
+    clear: rect(document.getElementById('clear-project-filter')),
+    chips: chips.map((chip) => {
+      const s = getComputedStyle(chip);
+      return {
+        key: chip.getAttribute('data-chip'),
+        label: chip.textContent.trim(),
+        pressed: chip.getAttribute('aria-pressed'),
+        rect: rect(chip),
+        visible: s.display !== 'none' && s.visibility !== 'hidden' && Number(s.opacity) > 0
+      };
+    }),
+    sections,
+    spotlights,
+    alsoShippedVisible: Boolean(alsoShipped && alsoShipped.getClientRects().length > 0),
+    emptyShown: Boolean(empty && empty.classList.contains('show')),
+    emptyVisible: Boolean(empty && empty.getClientRects().length > 0)
   };
 }
 
@@ -640,6 +830,203 @@ async function main() {
     return 'ok';
   };
 
+  const rectText = (r) =>
+    r ? `${Math.round(r.left)},${Math.round(r.top)} to ${Math.round(r.right)},${Math.round(r.bottom)}` : 'no box';
+
+  const addOverflowProblems = (overflow, prefix, problems) => {
+    if (overflow.page) {
+      problems.push(`${prefix}overflow: page is ${overflow.page.scrollWidth}px wide in a ${overflow.page.clientWidth}px viewport`);
+    }
+    for (const item of overflow.elements) {
+      problems.push(`${prefix}overflow: <${item.el}> spans ${item.left}..${item.right}px of a ${item.vw}px viewport`);
+    }
+  };
+
+  const checkMenu = async (problems) => {
+    const before = problems.length;
+    const open = await evaluate(`(${browserOpenMenu.toString()})()`);
+    if (open.mode === 'missing') {
+      problems.push('menu: navigation bar or menu toggle is missing');
+      return 'failed';
+    }
+    if (open.mode === 'bar') {
+      if (!open.visible) problems.push('menu: desktop navigation bar is hidden');
+      if (!open.linksVisible) problems.push('menu: desktop navigation links are hidden');
+      return problems.length > before ? 'failed' : 'bar';
+    }
+    if (!open.opened) {
+      problems.push('menu: menu did not open from the toggle');
+      return 'failed';
+    }
+    const state = await evaluate(`(${browserMenuState.toString()})()`);
+    const vw = state.viewport.width;
+    const vh = state.viewport.height;
+    const inView = (r) => r && r.width > 0 && r.height > 0 && r.left >= -1 && r.top >= -1 && r.right <= vw + 1 && r.bottom <= vh + 1;
+    if (!state.bodyOpen) problems.push('menu: body.nav-open is missing while open');
+    if (!state.bodyLocked) problems.push('menu: body.nav-locked is missing while open');
+    if (state.expanded !== 'true') problems.push(`menu: toggle aria-expanded is "${state.expanded}", expected "true"`);
+    if (state.label !== 'Close menu') problems.push(`menu: toggle label is "${state.label}", expected "Close menu"`);
+    if (state.nav.display === 'none' || state.nav.visibility !== 'visible' || Number(state.nav.opacity) < 0.99) {
+      problems.push(`menu: panel is not fully visible (visibility ${state.nav.visibility}, opacity ${state.nav.opacity})`);
+    }
+    if (!inView(state.nav.rect)) problems.push(`menu: panel spans ${rectText(state.nav.rect)} outside the ${vw}x${vh} viewport`);
+    if (!inView(state.toggleRect)) problems.push(`menu: toggle button spans ${rectText(state.toggleRect)} outside the ${vw}x${vh} viewport`);
+    if (!state.links.length) problems.push('menu: no navigation links found');
+    for (const link of state.links) {
+      if (link.display === 'none' || link.visibility === 'hidden' || Number(link.opacity) < 0.99) {
+        problems.push(`menu: link "${link.text}" is not fully visible`);
+        continue;
+      }
+      if (!inView(link.rect)) {
+        problems.push(`menu: link "${link.text}" spans ${rectText(link.rect)} outside the ${vw}x${vh} viewport`);
+      } else if (
+        state.nav.rect &&
+        (link.rect.left < state.nav.rect.left - 1 ||
+          link.rect.right > state.nav.rect.right + 1 ||
+          link.rect.top < state.nav.rect.top - 1 ||
+          link.rect.bottom > state.nav.rect.bottom + 1)
+      ) {
+        problems.push(`menu: link "${link.text}" spills outside the menu panel`);
+      }
+    }
+    const overflow = await evaluate(`(${browserOverflow.toString()})()`);
+    addOverflowProblems(overflow, 'menu open: ', problems);
+    const closed = await evaluate(`(${browserCloseMenu.toString()})()`);
+    if (closed.open) problems.push('menu: menu did not close from the toggle');
+    if (closed.locked) problems.push('menu: body.nav-locked stayed after close');
+    if (closed.expanded !== 'false') problems.push(`menu: toggle aria-expanded is "${closed.expanded}" after close`);
+    if (closed.label !== 'Open menu') problems.push(`menu: toggle label is "${closed.label}" after close`);
+    if (!closed.hidden) problems.push('menu: panel stayed visible after close');
+    return problems.length > before ? 'failed' : 'ok';
+  };
+
+  const checkChipLayout = (list, prefix, problems) => {
+    const vw = list.viewport.width;
+    if (!list.row || list.row.width <= 0 || list.row.height <= 0) {
+      problems.push(`${prefix}: chip row is missing or has no size`);
+    } else if (list.row.left < -1 || list.row.right > vw + 1) {
+      problems.push(`${prefix}: chip row spans ${rectText(list.row)} outside the ${vw}px viewport`);
+    }
+    if (!list.input || list.input.width <= 0 || list.input.left < -1 || list.input.right > vw + 1) {
+      problems.push(`${prefix}: filter search box is outside the ${vw}px viewport`);
+    }
+    if (!list.clear || list.clear.width <= 0 || list.clear.left < -1 || list.clear.right > vw + 1) {
+      problems.push(`${prefix}: Clear button is outside the ${vw}px viewport`);
+    }
+    for (const chip of list.chips) {
+      if (!chip.label) problems.push(`${prefix}: chip "${chip.key}" has no label`);
+      if (!chip.visible || !chip.rect || chip.rect.width <= 0 || chip.rect.height <= 0) {
+        problems.push(`${prefix}: chip "${chip.key}" is hidden or has no size`);
+        continue;
+      }
+      if (chip.rect.left < -1 || chip.rect.right > vw + 1) {
+        problems.push(`${prefix}: chip "${chip.key}" spans ${rectText(chip.rect)} outside the ${vw}px viewport`);
+      }
+      if (
+        list.row &&
+        (chip.rect.left < list.row.left - 1 ||
+          chip.rect.right > list.row.right + 1 ||
+          chip.rect.top < list.row.top - 1 ||
+          chip.rect.bottom > list.row.bottom + 1)
+      ) {
+        problems.push(`${prefix}: chip "${chip.key}" spills outside the chip row`);
+      }
+    }
+    for (let i = 0; i < list.chips.length; i++) {
+      const a = list.chips[i].rect;
+      if (!a || a.width <= 0 || a.height <= 0) continue;
+      for (let j = i + 1; j < list.chips.length; j++) {
+        const b = list.chips[j].rect;
+        if (!b || b.width <= 0 || b.height <= 0) continue;
+        const overlapX = Math.min(a.right, b.right) - Math.max(a.left, b.left);
+        const overlapY = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+        if (overlapX > 1 && overlapY > 1) {
+          problems.push(`${prefix}: chips "${list.chips[i].key}" and "${list.chips[j].key}" overlap`);
+        }
+      }
+    }
+  };
+
+  const verifyChipState = (state, key, prefix, problems) => {
+    if (state.error) {
+      problems.push(`${prefix}: ${state.error}`);
+      return;
+    }
+    checkChipLayout(state, prefix, problems);
+    for (const chip of state.chips) {
+      const expected = chip.key === key ? 'true' : 'false';
+      if (chip.pressed !== expected) {
+        problems.push(`${prefix}: chip "${chip.key}" has aria-pressed="${chip.pressed}", expected "${expected}"`);
+      }
+    }
+    const visibleSections = state.sections.filter((section) => section.visible);
+    const visibleSpotlights = state.spotlights.filter((item) => item.visible);
+    if (!visibleSections.length && !visibleSpotlights.length) {
+      problems.push(`${prefix}: chip "${key}" shows no projects`);
+    }
+    for (const section of state.sections) {
+      const shouldShow = key === 'all' || section.categories.includes(key);
+      if (section.visible !== shouldShow) {
+        problems.push(
+          `${prefix}: section "${section.id}" (${section.categories.join(' ') || 'no category'}) is ${section.visible ? 'shown' : 'hidden'} with chip "${key}"`
+        );
+      }
+      if (section.visible && !section.parentVisible) {
+        problems.push(`${prefix}: section "${section.id}" is shown inside a hidden group`);
+      }
+    }
+    for (const item of state.spotlights) {
+      const shouldShow = key === 'all' || item.categories.includes(key);
+      if (item.visible !== shouldShow) {
+        problems.push(
+          `${prefix}: spotlight "${item.name}" (${item.categories.join(' ') || 'no category'}) is ${item.visible ? 'shown' : 'hidden'} with chip "${key}"`
+        );
+      }
+    }
+    const shouldShowSpotlightSection = visibleSpotlights.length > 0;
+    if (state.alsoShippedVisible !== shouldShowSpotlightSection) {
+      problems.push(
+        `${prefix}: "Also shipped" section is ${state.alsoShippedVisible ? 'shown' : 'hidden'} with ${visibleSpotlights.length} matching spotlight(s)`
+      );
+    }
+    const shownCount = visibleSections.length + visibleSpotlights.length;
+    const shouldShowEmpty = shownCount === 0;
+    if (state.emptyShown !== shouldShowEmpty) {
+      problems.push(`${prefix}: empty-state message is ${state.emptyShown ? 'shown' : 'hidden'} with ${shownCount} visible project(s)`);
+    }
+    if (state.emptyVisible !== state.emptyShown) {
+      problems.push(`${prefix}: empty-state message visibility does not match its .show class`);
+    }
+  };
+
+  const checkChips = async (expectChips, problems) => {
+    const list = await evaluate(`(${browserChipList.toString()})()`);
+    if (!list.chips.length) {
+      if (!expectChips) return '-';
+      problems.push('chips: filter chips not found on the projects page');
+      return 'failed';
+    }
+    const before = problems.length;
+    const keys = list.chips.map((chip) => chip.key);
+    for (const chip of list.chips) {
+      const expected = chip.key === 'all' ? 'true' : 'false';
+      if (chip.pressed !== expected) {
+        problems.push(`chips: chip "${chip.key}" has aria-pressed="${chip.pressed}" before any click`);
+      }
+    }
+    checkChipLayout(list, 'chips', problems);
+    // Press every chip, then finish with "All work" to prove it restores the full list.
+    const order = [...keys.filter((key) => key !== 'all'), ...keys.filter((key) => key === 'all')];
+    for (const key of order) {
+      const prefix = `chips [${key}]`;
+      const state = await evaluate(`(${browserClickChip.toString()})(${JSON.stringify(key)})`);
+      verifyChipState(state, key, prefix, problems);
+      const overflow = await evaluate(`(${browserOverflow.toString()})()`);
+      addOverflowProblems(overflow, `${prefix}: `, problems);
+    }
+    return problems.length > before ? 'failed' : `ok (${keys.length})`;
+  };
+
   for (const theme of THEMES) {
     for (const viewport of VIEWPORTS) {
       for (const pagePath of PAGES) {
@@ -670,22 +1057,21 @@ async function main() {
           await waitFor(`document.readyState === 'complete' && location.pathname === ${JSON.stringify(expectedPath)}`, 15000, 'page load');
           await evaluate(`(${browserScrollAndLoad.toString()})()`, { timeoutMs: 30000 });
 
-          const audit = await evaluate(`(${browserAudit.toString()})(${IMAGE_TOLERANCE})`);
+          const overflow = await evaluate(`(${browserOverflow.toString()})()`);
+          const audit = await evaluate(`(${browserPageAudit.toString()})(${IMAGE_TOLERANCE})`);
           if (audit.theme !== theme) {
             problems.push(`theme: expected "${theme}", page has "${audit.theme}"`);
           }
-          if (audit.overflow.page) {
-            problems.push(`overflow: page is ${audit.overflow.page.scrollWidth}px wide in a ${audit.overflow.page.clientWidth}px viewport`);
-          }
-          for (const item of audit.overflow.elements) {
-            problems.push(`overflow: <${item.el}> spans ${item.left}..${item.right}px of a ${item.vw}px viewport`);
-          }
+          addOverflowProblems(overflow, '', problems);
           for (const issue of audit.images.issues) {
             if (issue.type === 'not loaded') problems.push(`image not loaded: ${issue.src}`);
             else problems.push(`image distorted: ${issue.src} shown ${issue.rendered}, natural ${issue.natural} (${issue.percent}% off)`);
           }
           const lightbox = await checkLightbox(problems);
-          const row = `${pagePath}  ${viewport.name} ${viewport.width}x${viewport.height} ${theme}  images ${audit.images.checked}  overflow ${audit.overflow.elements.length + (audit.overflow.page ? 1 : 0)}  lightbox ${lightbox}`;
+          const menu = pagePath === MENU_PAGE ? await checkMenu(problems) : '-';
+          const chips = await checkChips(pagePath === '/projects/', problems);
+          const overflowCount = overflow.elements.length + (overflow.page ? 1 : 0);
+          const row = `${pagePath}  ${viewport.name} ${viewport.width}x${viewport.height} ${theme}  images ${audit.images.checked}  overflow ${overflowCount}  lightbox ${lightbox}  menu ${menu}  chips ${chips}`;
           line = problems.length
             ? `  FAIL ${row}`
             : `  ok   ${row}`;
